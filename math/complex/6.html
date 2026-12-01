@@ -163,10 +163,11 @@
     `= int_-oo^oo "e"^(-pi x^2 - 2 pi "i"x y) dx`
     `= "e"^(-pi y^2) int_-oo^oo "e"^(-pi(x+"i"y)^2) dx`.
   </span>
-  利用 Cauchy 积分公式构造矩形围道, 上式中的积分等于
+  利用 Cauchy 积分公式构造矩形围道, 两条竖线的积分趋于零, 于是上式中的积分等于
   <span class="formula">
     `int_-oo^oo "e"^(-pi x^2) dx = 1`.
   </span>
+  从而 `hat(f)(y) = "e"^(-pi y^2)`.
 </p>
 
 <ol class="definition">
@@ -205,9 +206,9 @@
   <b>Fourier 逆变换</b>
   若 `f(x) in L(-oo, oo) nn C^1(-oo, oo)`, 则有<b>反演公式</b>:
   <span class="formula">
-    `f(x) = "P.V." int_(-oo)^oo hat(f)(xi) "e"^(2 pi "i" x xi) "d" xi`
+    `f(x) = int_(-oo)^oo hat(f)(xi) "e"^(2 pi "i" x xi) "d" xi`
   </span>
-  其中积分取 Cauchy 主值: `"P.V." int_(-oo)^oo = lim_(A to oo) int_(-A)^A`.
+  其中积分取 Cauchy 主值: `int_(-oo)^oo = lim_(A to oo) int_(-A)^A`.
 </p>
 
 <ol class="proof">
@@ -532,9 +533,14 @@
 <p class="definition">
   函数 `f(x)`, `x gt 0` 的 Mellin 变换为
   <span class="formula">
-    `F(s) = int_0^oo x^(s-1) f(x) dx`,
+    `(cc M f)(s) = F(s) = int_0^oo x^(s-1) f(x) dx`,
     `quad "Re"s gt sigma_0`.
   </span>
+  倒代换 `y = 1//x`, 于是 `dy//y = -dx//x`, 得到等价形式的 Mellin 变换
+  <span class="formula">
+    `F(s) = int_0^oo y^(-s-1) f(1//y) dy`.
+  </span>
+  换言之 `f(1//x) overset (cc M) ~ F(-s)`.
 </p>
 
 <p class="theorem">
@@ -542,19 +548,14 @@
   当 `f` 在任一有限区间上有界变差, 且 `F(s)` 绝对收敛时, Mellin
   变换的反转公式是
   <span class="formula">
-    `bar(f)(x) = 1/(2pi"i") lim_(A to oo) int_(sigma-"i"A)^(sigma+"i"A) x^-s F(s) "d"s`,
+    `bar(f)(x) = 1/(2pi"i") int_(sigma-"i"oo)^(sigma+"i"oo) x^-s F(s) "d"s`,
   </span>
+  积分取 Cauchy 主值.
   其中 `sigma = "Re"s gt sigma_0` 是一个合适的实数, 使得积分路径的竖线上没有奇点. 且
   <span class="formula">
     `bar(f)(x) = (f(x+0) + f(x-0))/2`.
   </span>
   由于 `f` 在任一有限区间有界变差, 因而处处有左右极限, 故 `bar f` 存在.
-  <!--
-  特别当 `int_(-oo)^oo |F(sigma+"i"tau)| "d"tau` 存在时, 反转公式为
-  <span class="formula">
-    `bar(f)(x) = 1/(2pi"i") int_sigma^(x^-s) F(s) "d"s`.
-  </span>
-  -->
 </p>
 
 <p class="proof">
@@ -566,19 +567,31 @@
   记 `s = sigma + "i"tau`, 应用 Fourier 变换的反转公式得
   <span class="formula">
     `2 pi "e"^(2 pi u sigma) bar(f)("e"^(2pi u))`
-    `= lim_(A to oo) int_(-A)^A F(sigma + "i"tau) "e"^(-2pi"i"u tau) "d"tau`.
+    `= int_(-oo)^oo F(sigma + "i"tau) "e"^(-2pi"i"u tau) "d"tau`.
   </span> 
   再换回 `x = "e"^(2 pi u)` 即得结论.
+  从上述换元看出, Mellin 变换其实是正实数乘法群上的 Fourier 变换.
+</p>
+
+<p class="remark">
+  <b>Mellin 逆变换的等价形式</b>
+  <span class="formula align">
+    `(cc M^-1 F)(x) = f(x) = 1/(2pi"i") int_(c-"i"oo)^(c+"i"oo) F(s) x^-s "d"s`<br>
+    `==^(a=-c) 1/(2pi"i") int_(-a-"i"oo)^(-a+"i"oo) F(s) x^-s "d"s`<br>
+    `==^(u=-s) -1/(2pi"i") int_(a+"i"oo)^(a-"i"oo) F(-u) x^u "d"u`<br>
+    `= 1/(2pi"i") int_(a-"i"oo)^(a+"i"oo) F(-s) x^s "d"s`.
+  </span>
+  上式也可以由 `f(1//x) overset (cc M) ~ F(-s)` 直接看出.
 </p>
 
 <p class="example">
   <b>Dirichlet 级数与多重对数函数</b>
+  在 Mellin 变换下, `"e"^-t` 的幂级数变为 Dirichlet 级数:
   <span class="formula">
     `sum_(n ge 1) a_n "e"^(-n t)`
     `\, overset (cc M) ~ \,`
     `Gamma(s) sum_(n ge 1) a_n/n^s`.
   </span>
-  称 `sum_(n ge 1) a_n/n^s` 为 Dirichlet 级数.
   特别取 `a_n = z^n` 有
   <span class="formula">
     `z/("e"^t - z)`

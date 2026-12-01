@@ -227,7 +227,7 @@
   </li>
 </ol>
 
-<h2>zeta 函数与素数计数</h2>
+<h2>zeta 函数与素数定理</h2>
 
 <p class="example">
   <b>带权素数计数函数</b>定义为 `Pi(x) = sum_(p^n le x) 1/n`, 它与 `pi(x)` 的联系是
@@ -285,21 +285,13 @@
     `= sum_(n ge 1) s/n sum_p int_0^oo H(x - p^n) x^(-s-1) dx`<br>
     `= s int_0^oo Pi_0(x) x^(-s-1) dx`.
   </span>
-  由 Mellin 变换的定义 `(cc M f)(s) = int_0^oo f(x) x^(s-1) dx` 有
-  <span class="formula">
-    `1/s ln zeta(s) = (cc M Pi_0)(-s)`.
-  </span>
-  而 Mellin 逆变换公式是
+  根据 <a href="../complex/6.html#6-3">Mellin 变换的等价形式</a> 可知
+  `(cc M Pi_0) (-s) = 1/s ln zeta(s)`,
+  由于 `f(1//x) overset(cc M) ~ F(-s)`, 作逆变换得到
   <span class="formula align">
-    `(cc M^-1 F)(x) = 1/(2pi"i") int_(c-"i"oo)^(c+"i"oo) F(s) x^-s "d"s`<br>
-    `==^(a=-c) 1/(2pi"i") int_(-a-"i"oo)^(-a+"i"oo) F(s) x^-s "d"s`<br>
-    `==^(u=-s) -1/(2pi"i") int_(a+"i"oo)^(a-"i"oo) F(-u) x^u "d"u`<br>
-    `= 1/(2pi"i") int_(a-"i"oo)^(a+"i"oo) F(-s) x^s "d"s`.
+    `Pi_0(x) = (cc M^-1 1/s ln zeta(s))(1//x) = 1/(2pi"i") int_(a-"i"oo)^(a+"i"oo) 1/s ln zeta(s) x^s "d"s`.
   </span>
-  因此
-  <span class="formula align">
-    `Pi_0(x) = 1/(2pi"i") int_(a-"i"oo)^(a+"i"oo) 1/s ln zeta(s) x^s "d"s`.
-  </span>
+  可以看到, 将函数值处理为左右极限的平均值, 其实是 Mellin 逆变换 (或 Fourier 逆变换) 的要求.
 </p>
 
 <p>我们还能将更多的素数计数函数与 zeta 函数相联系, 比如上一章的 Chebyshev 函数. 为此先把前一个例子提取为引理:</p>
@@ -312,6 +304,7 @@
     `sum_(n le x){::}' a_n = 1/(2pi"i") int_(a-"i"oo)^(a+"i"oo) A(s) x^s ("d"s)/s`.
   </span>
   记号 `'` 表示当 `x` 为整数时, 最后一项 `a_x` 要除以 2.
+  当然, 这是为了使它在间断点处等于左右极限的平均值.
 </p>
 
 <p class="proof">
@@ -342,9 +335,8 @@
 <ol class="proof">
   <li>将 `psi(x) = sum_(n le x) Lambda(n)` 代入 Perron 公式:
     <span class="formula">
-      `psi(x) = 1/(2pi"i") int_(a-"i"oo)^(a+"i"oo) sum_(n ge 1) (Lambda(n))/n^s x^s ("d"s)/s`.
+      `psi_0(x) = 1/(2pi"i") int_(a-"i"oo)^(a+"i"oo) sum_(n ge 1) (Lambda(n))/n^s x^s ("d"s)/s`.
     </span>
-    (`x` 是整数怎么办??)
     其中
     <span class="formula">
       `sum_(n ge 1) (Lambda(n))/n^s`
@@ -358,18 +350,79 @@
   </li>
 </ol>
 
+<p class="lemma">
+  级数 `sum_rho 1//rho` 条件收敛, 而 `sum_rho 1//rho^(1+epsi)` 绝对收敛.
+</p>
+
 <p class="theorem">
   证明素数定理 `pi(x) ~ x//ln x` 的等价形式: `psi(x) ~ x`.
 </p>
 
-<p class="proof">
-  由 `psi` 的显式表达式有
-  <span class="formula">
-    `(psi(x))/x = 1 - (ln(2pi))/x - 1/(2 x) ln(1-x^-2) - sum_rho x^(rho-1)/rho`.
-  </span>
-  因此只需证 `sum_rho x^(rho-1)/rho to 0`.
-  🚧
-</p>
+<ol class="proof">
+  <li>
+    在 `psi(x)` 的 Perron 公式
+    <span class="formula">
+      `psi_0(x) = 1/(2pi"i") int_(a-"i"oo)^(a+"i"oo) -(zeta')/zeta(s) x^s/s "d"s`
+    </span>
+    两边从 `0` 到 `x` 积分得
+    <span class="formula">
+      `f(x) := int_0^x psi(t) dt`
+      `= 1/(2pi"i") int_(a-"i"oo)^(a+"i"oo) -(zeta')/zeta(s) x^(s+1)/(s(s+1)) "d"s`.
+    </span>
+    代入 `zeta` 函数的零点展开式🚧
+    <span class="formula">
+      `-(zeta')/zeta(s) = 1/(s-1) - 1/2 ln pi + 1/2 (Gamma')/Gamma(s/2+1) - sum_rho 1/(s - rho)`,
+    </span>
+    可知🚧
+    <span class="formula align">
+      `f(x) = sum_rho "Res"(rho) + sum_(n ge 1) "Res"(-2n) + "Res"(1) + "Res"(0) + "Res"(-1)`<br>
+      `= x^2/2 - sum_rho x^(rho+1)/(rho(rho+1)) - sum_(n ge 1) x^(1-2n)/(2n(2n-1)) - (zeta')/zeta(0) x + (zeta')/zeta(-1)`.
+    </span>
+    于是
+    <span class="formula">
+      `(f(x))/x^2 = 1/2 - sum_rho x^(rho-1)/(rho(rho+1)) + O(1/x)`.
+    </span>
+    根据 `sum_rho 1//rho^(1+epsi)` 的绝对收敛性, `x to +oo` 时上式右边第二项趋于零, 故 `f(x) ~ x^2//2`.
+  </li>
+  <li>
+    [deepseek]
+    由 `f(x) ~ x^2//2` 推出
+    <span class="formula">
+      `int_0^x (psi(t) - t) dt = o(x^2)`,
+    </span>
+    从而对任意 `y gt x` 有
+    <span class="formula">
+      `int_x^y (psi(t) - t) dt = o(x^2)`.
+    </span>
+    下证 `psi(x) ~ x`, 即证 `h(x) := psi(x) - x = o(x)`.
+    如若不然, 则对任意 `epsi gt 0`, 存在正实数列 `x_n to oo` 使得 `|h(x_n)| ge epsi x_n`.
+    这意味着要么有子列满足 `h(x_n) ge epsi x_n`, 要么有子列满足 `h(x_n) le -epsi x_n`.
+    如果是前者, 任取 `x in [x_n, (1+epsi//2) x_n]`, 利用 `psi` 的单调性有
+    <span class="formula">
+      `h(x) ge h(x_n) - (x - x_n)`
+      `ge epsi x_n - epsi x_n // 2`
+      `= epsi x_n // 2`.
+    </span>
+    于是
+    <span class="formula">
+      `int_(x_n)^((1+epsi//2) x_n) h(t) dt ge (epsi x_n // 2)^2`,
+    </span>
+    矛盾.
+    类似地, 若有子列满足 `h(x_n) le -epsi x_n`, 则取 `x in [(1-epsi//2)x_n, x_n]`, 有
+    <span class="formula">
+      `h(x) le h(x_n) + (x_n - x)`
+      `le -epsi x_n + epsi x_n // 2`
+      `= -epsi x_n //2`.
+    </span>
+    于是
+    <span class="formula">
+      `int_((1-epsi//2)x_n)^(x_n) h(t) dt le -(epsi x_n//2)^2`,
+    </span>
+    矛盾.
+    <hr>
+    实际上这是一个单调函数情形的 Tauberian 型结论.
+  </li>
+</ol>
 
 <script src="../../js/note.js?type=math"></script>
 </body>

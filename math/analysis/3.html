@@ -737,7 +737,7 @@
 <h3>绝对连续函数</h3>
 
 <p class="definition">
-  称 `f` 在 `[a, b]` 上<b>绝对连续</b>, 如果 `AA epsi gt 0`, `EE delta gt 0`,
+  称 `f` 在 `[a, b]` 上<b>绝对连续</b> (记作 `f in A C[a, b]`), 如果 `AA epsi gt 0`, `EE delta gt 0`,
   使得 `[a, b]` 内任意有限个不相交开区间 `(a_i, b_i)_(i=1)^n`, 只要满足长度之和小于 `delta`:
   <span class="formula">
     `sum_(i=1)^n (b_i - a_i) lt delta`,
@@ -757,13 +757,34 @@
   <li>若 `g` 绝对连续, `f` Lipschitz 连续, 则 `f @ g` 绝对连续.</li>
 </ol>
 
+<p class="proof">
+  我们证明绝对连续 `rArr` 有界变差.
+  设 `f` 绝对连续, 对 `epsi = 1`, 存在 `delta gt 0`,
+  使得定义中的性质成立.
+  任取 `[a, b]` 的分割 `Delta`, 将它加细为
+  <span class="formula">
+    `a = x_0 lt x_1 lt cdots lt x_n = b`,
+  </span>
+  其中 `x_k - x_(k-1) lt delta`.
+  由绝对连续性,
+  <span class="formula">
+    `vvv_(x_(k-1))^(x_k) f le 1`,
+  </span>
+  求和得到
+  <span class="formula">
+    `vvv_a^b f le n`.
+  </span>
+  由于 `Delta` 是事先取定的分割, `n` 也是确定的数, 上式说明 `f in B V[a, b]`.
+</p>
+
 <h3>连续性的图景</h3>
 
 <ol class="remark">
   <li>Riemann 可积 `iff` 几乎处处连续 (<a href="./7.html">第 7 章</a>).</li>
   <li>单调函数的不连续点至多可数; 凸函数的不可导点至多可数 (见下文).</li>
   <li>单调函数 (或有界变差函数) 几乎处处可导, 且导函数 Lebesgue 可积
-    (<a href="https://zhuanlan.zhihu.com/p/677774463" target="_blank">Lebesgue 定理</a>).</li>
+    (<a href="../real/4.html#the-lebesgue">Lebesgue 定理</a>)
+    [<a href="https://zhuanlan.zhihu.com/p/677774463" target="_blank">知乎</a>].</li>
   <li>可导必连续, 但也存在处处不可导的连续函数 (<a href="./12.html#exp-weierstrass-function">Weierstrass 函数</a>).
     处处连续而处处不可导的函数是相当多的, 事实上 `C[0, 1]` 中处处不可微函数是<a href="../topo/2.html#2-5">第二纲集</a>.
   </li>
