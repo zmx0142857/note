@@ -146,6 +146,8 @@
 
 <h3>`l^p` 与 `L^p(Omega)` 空间</h3>
 
+<p>[张恭庆《泛函分析讲义》、周民强《实变函数论》]</p>
+
 <ol class="example">
   <li>`l^p` 空间 `(1 le p lt oo)`. 全体满足 `sum_(n ge 1) |u_n|^p lt oo` 的序列构成线性空间,
     并且按范数
@@ -172,37 +174,33 @@
     构成 Banach 空间.
   </li>
   <li>`L^oo(Omega)` 空间.
-    如果 `Omega` 上的函数 `f` 与一个有界函数几乎处处相等, 则称 `f` 是<b>本性有界</b>的.
-    `Omega` 上全体本性有界的可测函数构成线性空间 (把几乎处处相等的函数视作同一个向量), 并且按范数
+    如果 `Omega` 上的函数 `f` 与一个有界函数几乎处处相等, 则称 `f` 是<b>本性有界</b>的,
+    换言之存在常数 `M` 使得 `|f| le M` 几乎处处成立.
+    称这样的 `M` 为 `|f|` 的本性上界, 满足条件的最小的 `M` 称为 `|f|` 的本性上确界:
     <span class="formula">
-      `||f||_oo = inf_(Z sube Omega) sup_(x in Omega - Z) |f(x)|`,
+      `||f||_oo = underset(x in Omega)"ess sup" |f(x)| = inf_(Z sube Omega) sup_(x in Omega - Z) |f(x)|`,
       `quad Z` 为零测集.
     </span> 
-    构成 Banach 空间.
-    上式右端也可以写为 `underset(x in Omega)"ess sup"|f(x)|`, 称为 `|f|` 的本性上确界.
     从 `f` 的定义域挖掉各种零测集, 再求 `|f|` 的上确界, 取其最小者即是.
+    `Omega` 上全体本性有界的可测函数构成线性空间 (把几乎处处相等的函数视作同一个向量), 并且按范数
+    `||f||_oo` 构成 Banach 空间.
   </li>
   <li>`k` 阶连续可微函数空间 `C^k(bar Omega)`、Sobolev 空间 `H^(m,p)(Omega)`:
     参见<a href="5.html">第5章</a>.
   </li>
 </ol>
 
-<p class="remark">
-  `p lt oo` 时, `l^p` 与 `L^p(Omega)` 空间是可分的;
-  但 `l^oo` 与 `L^oo(Omega)` 不可分 (假设 `Omega` 具有正测度).
-</p>
-
 <p>证明 `l^p` 与 `L^p` 空间的性质, 需要用到下面的不等式:</p>
 
 <ol class="lemma">
   设 `1 le p, q le oo`, `1//p + 1//q = 1`.
   <li>
-    <b>Hölder 不等式</b>
+    <b><a href="../misc/4.html#the-holder">Hölder 不等式</a></b>
 	设 `f in L^p(Omega)`, `g in L^q(Omega)`, 则
 	<span class="formula">
       `||f g||_1 le ||f||_p ||g||_q`.
 	</span>
-	在 Hölder 不等式中取 `p = q = 2` 就得到 Cauchy 不等式.
+	特别取 `p = q = 2` 就得到 Cauchy 不等式.
   </li>
   <li>
     <b>Minkowski 不等式</b>
@@ -210,6 +208,8 @@
 	<span class="formula">
       `||f+g||_p le ||f||_p + ||g||_p`.
 	</span>
+    由此立即推出 `L^p` (`1 le p le oo)` 空间是线性空间,
+    且满足范数的三角不等式, 因此是赋范线性空间.
   </li>
   <li>
     <b>Young 不等式</b>
@@ -237,6 +237,207 @@
   </span>
   两边取 `1//p` 次方, 注意 `(p+q)/(p q) = 1/p + 1/q = 1` 即得结论.
 </p>
+
+<ol class="example">
+  设 `1 le a le b le oo`.
+  <li>设 `m(Omega) lt oo`, 有 `L^b(Omega) sube L^a(Omega)`.</li>
+  <li>若 `1//p = 1//a + 1//b`, 则 `||f g||_p le ||f||_a ||g||_b`.</li>
+  <li>若 `a le p le b`, 则 `||f||_p le max(||f||_a, ||f||_b)`.</li>
+</ol>
+
+<ol class="proof">
+  <li>
+    记 `p = b//a ge 1`, `1//p + 1//q = 1`, 则由 Hölder 不等式,
+    <span class="formula">
+      `||f||_a^a = ||f^a||_1`
+      `le ||f^a||_p ||1||_q`
+      `= ||f||_b^a * m(Omega)^(1//q)`.
+    </span>
+    两边取 `1//a` 次方, 注意
+    <span class="formula">
+      `1/(a q) = 1/a - 1/(a p) = 1/a - 1/b`,
+    </span>
+    所以
+    <span class="formula">
+      `||f||_a le ||f||_b * m(Omega)^(1//a - 1//b)`.
+    </span>
+    上述推理用到的 `||f||_b^a = ||f^a||_(b//a)` 也是一个常用的等式.
+  </li>
+  <li>
+    由 `p//a + p//b = 1` 知
+    <span class="formula">
+      `||f g||_p^p = ||f^p g^p||_1`
+      `le ||f^p||_(a//p) ||g^p||_(b//p)`
+      `= ||f||_a^p ||g||_b^p`.
+    </span>
+  </li>
+  <li>
+    记 `1//p = lambda//a + (1-lambda)//b`, 其中 `lambda in [0, 1]`.
+    由 2. 有
+    <span class="formula">
+      `||f||_p = ||f^lambda f^(1-lambda)||_p`
+      `le ||f^lambda||_(a//lambda) ||f^(1-lambda)||_(b//(1-lambda))`
+      `= ||f||_a^lambda ||f||_b^(1-lambda)`.
+    </span>
+    特别取 `lambda = 0, 1` 即得结论.
+  </li>
+</ol>
+
+<ol class="example">
+  设 `1//p + 1//q = 1`, 但 `0 lt p lt 1`, `q lt 0`. 我们有
+  <li><b>反 Hölder 不等式</b> `||f g||_1 ge ||f||_p ||g||_q`.</li>
+  <li><b>反 Minkowski 不等式</b> `|| |f| + |g| ||_p ge ||f||_p + ||g||_p`.</li>
+</ol>
+
+<ol class="proof">
+  <li>
+    记 `h = 1//g`, 于是 `||g||_q^-1 = ||h||_(-q)`.
+    利用 `p + (1-p) = 1` 有
+    <span class="formula">
+      `||f||_p^p`
+      `= ||(f g)^p h^p||_1`
+      `le ||(f g)^p||_(1//p) ||h^p||_(1//(1-p))`
+      `= ||f g||_1^p ||h||_(p//(1-p))^p`.
+    </span>
+    注意 `p/(1-p) = 1/(1//p - 1) = -q`,
+    即得到
+    <span class="formula">
+      `||f||_p le ||f g||_1 ||h||_(-q) = ||f g||_1 // ||g||_q`.
+    </span>
+  </li>
+  <li>
+    不妨设 `f, g` 都是非负函数.
+    正如用 Hölder 不等式证明 Minkowski 不等式那样, 我们使用反 Hölder 不等式:
+    <span class="formula align">
+      `||f+g||_p^p = ||(f+g)^p||_1`<br>
+      `= ||f(f+g)^(p-1)||_1 + ||g(f+g)^(p-1)||_1`<br>
+      `ge ||f||_p ||(f+g)^(p-1)||_q + ||g||_p ||(f+g)^(p-1)||_q`<br>
+      `= ||f||_p ||f+g||_((p-1)q)^(p-1) + ||g||_p ||f+g||_((p-1)q)^(p-1)`.
+    </span>
+    注意 `p-1 = p(1-1//p) = p//q`, 得到
+    <span class="formula">
+      `||f+g||_p^p ge (||f||_p + ||g||_p) ||f+g||_p^(p//q)`.
+    </span>
+  </li>
+</ol>
+
+<p>下面探索 `L^p` 空间的更多结构, 不熟悉实变函数论的话, 记住结论即可.</p>
+
+<p class="theorem">
+  对任意 `1 le p le oo`, `L^p(Omega)` 是 Banach 空间.
+  (参见 Riesz-Fischer 定理)
+</p>
+
+<ol class="proof">
+  只需证完备性. 设 `{f_k}` 是 Cauchy 列.
+  <li>若 `1 le p lt oo`, 对 `AA sigma gt 0`, 令
+    `E_(j k) = {x in Omega: |f_j(x) - f_k(x)| ge sigma}`, 则
+    <span class="formula">
+      `sigma^p * m(E_(j k))`
+      `le int_(E_(j k)) |f_j(x) - f_k(x)|^p dx`
+      `le int_E |f_j(x) - f_k(x)|^p dx`
+      `= ||f_j - f_k||_p^p`.
+    </span>
+    因此 `lim_(j,k to oo) m(E_(j k)) = 0`, 从而 `{f_k}` 是依测度 Cauchy 列.
+    根据 <a href="../real/3.html#the-riesz">Riesz 定理</a>,
+    存在几乎处处收敛的子列 `f_(k_i) to f`. 于是由 <a href="../real/4.html#lem-fatou">Fatou 引理</a>,
+    <span class="formula">
+      `||f_k - f||_p^p`
+      `= int_Omega lim_(i to oo) |f_k(x) - f_(k_i)(x)|^p dx`
+      `le underset(i to oo)(ul lim) int_Omega |f_k(x) - f_(k_i)(x)|^p dx`
+      `to 0`, 当 `k to oo`.
+    </span>
+  </li>
+  <li>若 `p = oo`, 对 `AA epsi gt 0`, 存在自然数 `N`, 使得 `j, k gt N` 时
+    <span class="formula">
+      `|f_j(x) - f_k(x)| le ||f_j - f_k||_oo lt epsi`,
+      `quad "a.e." x in Omega`.
+    </span>
+    从而对几乎每个固定的 `x in Omega`, `{f_k(x)}` 是 Cauchy 实数列, 设它收敛于 `f(x)`.
+    上式令 `j to oo` 就得到
+    <span class="formula">
+      `|f(x) - f_k(x)| le epsi`,
+      `quad "a.e." x in Omega`.
+    </span>
+    于是 `||f - f_k||_oo le epsi`. 这意味着 `lim_(k to oo) ||f - f_k||_oo = 0`.
+  </li>
+  不论哪种情形, 最后由 `||f||_p le ||f - f_k||_p + ||f_k||_p` 知道 `f in L^p(Omega)`.
+</ol>
+
+<p>下面的命题揭示了 `L^p` 与 `L^oo` 空间的关系与区别.</p>
+
+<p class="proposition">
+  假设 `0 lt m(Omega) lt oo`, 则
+  `p to oo` 时 `||f||_p to ||f||_oo`.
+</p>
+
+<ol class="proof">
+  <li>
+    对任意 `M lt ||f||_oo`, 点集 `A = {x in Omega: |f(x)| gt M}`
+    满足 `0 lt m(A) lt oo`. 由不等式
+    <span class="formula">
+      `||f||_p = (int_Omega |f(x)|^p dx)^(1//p) ge M * m(A)^(1//p)`
+    </span>
+    可知 `underset(p to oo)(ul lim) ||f||_p ge M`, 再令 `M to ||f||_oo` 得
+    `underset(p to oo)(ul lim)||f||_p ge ||f||_oo`.
+  </li>
+  <li>
+    注意 `0 lt m(Omega) lt oo`, 于是
+    <span class="formula">
+      `||f||_p le (int_Omega M^p dx)^(1//p) = M * m(Omega)^(1//p)`,
+    </span>
+    得 `underset(p to oo)(bar lim)||f||_p le ||f||_oo`.
+  </li>
+</ol>
+
+<p class="proposition">
+  `p lt oo` 时, `l^p` 与 `L^p(Omega)` 空间是可分的;
+  但 `l^oo` 与 `L^oo(Omega)` 不可分 (假设 `Omega` 具有正测度).
+</p>
+
+<ol class="proof">
+  <li>`1 le p lt oo` 时,
+    任取 `f in L^p(Omega)`, 规定 `f` 在 `Omega` 外面处处为零.
+    `AA epsi gt 0`,
+    参考<a href="../real/4.html#4-5">可积函数的连续性</a>一节,
+    `f` 可以被 `RR^n` 中具有紧支集的阶梯函数 `varphi` 以 `L^p` 范数逼近,
+    阶梯函数是指其定义域由有限个互不相交的<a href="../topo/2.html#exp-binary-hypercube">二进方体</a>组成:
+    <span class="formula">
+      `varphi(x) = sum_(i=1)^k c_i chi_(I_i)(x)`.
+    </span>
+    根据假设 `||f - varphi||_p le epsi//2`.
+    这样的阶梯函数 `varphi` 的全体并不是可数的, 但可以用有理数 `r_i` 去逼近系数 `c_i`.
+    事实上设 `|c_i| lt M`, `m(I_i) le M^p`, `i = 1, cdots, k`.
+    然后取有理数 `r_i` 满足 `|r_i| lt M`, 且 `|c_i - r_i| lt epsi//(2 k M)`, 并记
+    <span class="formula">
+      `psi(x) = sum_(i=1)^k r_i chi_(I_i)(x)`.
+    </span>
+    于是 `psi` 的全体是可数集, 且
+    <span class="formula align">
+      `||varphi - psi||_p`
+      `= ||sum_i (c_i - r_i) chi_(I_i)||_p`<br>
+      `le sum_i |c_i - r_i| ||chi_(I_i)||_p`<br>
+      `le epsi/(2 k M) sum_i m(I_i)^(1//p)`<br>
+      `le epsi//2`.
+    </span>
+    总之 `||f - psi||_p le ||f - varphi||_p + ||varphi - psi||_p le epsi`.
+  </li>
+  <li>
+    我们指出 `L^oo((0, 1))` 不可分. 对 `0 lt t lt 1`, 考察 (不可数的) 函数族
+    `f_t = chi_((0,t)) in L^oo((0, 1))`.
+    对任意 `0 lt s lt t lt 1`, `f_s` 与 `f_t` 在正测度区间 `(s, t)` 上相差 1,
+    故 `||f_s - f_t||_oo = 1`.
+    从而 `{f_t}` 不可能拥有可数稠密子集.
+    <hr>
+    类似地, 全体 0-1 序列是 `l^oo` 的不可数子集,
+    其中任意两个不同序列的距离恒为 1, 故 `l^oo` 不可分.
+    <hr>
+    究其原因, `L^oo` 不可分是因为 `L^oo` 范数过于严格:
+    要使两个函数彼此接近, 必须使它们的差值几乎处处小于 `epsi`.
+    相比之下 `p lt oo` 的 `L^p` 范数比较宽松:
+    要使两个函数彼此接近, 只要差值的积分小于 `epsi` 即可 (即使它们可能在小区间上有较大的差值).
+  </li>
+</ol>
 
 <h2>有限维赋范线性空间</h2>
 

@@ -87,6 +87,8 @@
 
 <p class="remark">
   由于 `|f| = f^(+) + f^(-)`, 所以 `f` 可积 `iff |f|` 可积.
+  相比于 Riemann 可积要求极限存在 (上下极限相等), Lebesgue 可积的判断要简单得多: 只需
+  `int |f| lt oo` 即可.
   Lebesgue 可积是一种绝对可积, 这导致一些条件收敛的广义 Riemann 积分不是 Lebesgue 可积的.
   尽管如此, 不必担心! Lebesgue 积分的理论十分有用.
 </p>
@@ -379,7 +381,7 @@
   </li>
 </ol>
 
-<p class="lemma">
+<p class="lemma" id="lem-fatou">
   <b>Fatou 引理</b> 对任意非负可测函数列 `f_k` 有
   <span class="formula">
     `int_E underset(k to oo)(ul lim) f_k(x) dx le underset(k to oo)(ul lim) int_E f_k(x) dx`.
@@ -466,7 +468,7 @@
   根据 Riesz 定理, 存在子列 `f_(k_i) overset "a.e." to f`.
 </p>
 
-<p class="proof">
+<div class="p proof">
   设 `f_k` 依 `L^1` 收敛到 `f`, 即 `lim_(k to oo) int_E |f_k - f| = 0`.
   对 `AA epsi gt 0`, 记 `E_k(epsi) = { x in E: |f_k(x) - f(x)| ge epsi }`, 有
   <span class="formula">
@@ -476,7 +478,9 @@
     `le int_E |f_k(x) - f(x)| dx`.
   </span>
   令 `k to oo` 有 `m(E_k(epsi)) to 0`, 故 `f_k` 依测度收敛到 `f`.
-</p>
+  <hr>
+  事实上, 把 `L^1` 换成 `L^p`, `1 le p lt oo`, 结论依然成立.
+</div>
 
 <p>控制收敛定理要求 `f_k overset"a.e." to f`, 这一条件可以适当放宽.
   下面的定理给出依测度收敛的情形, 但要求 `E = RR^n`, 且每个 `f_k` 可积.
@@ -912,7 +916,7 @@
 
 <p class="remark">
   上述定理的 `f_k` 可以换成具有紧支集的阶梯函数列.
-  阶梯函数是一类特殊的简单函数, 每块定义域 `E_i` 都是 `RR^n` 中的超立方体.
+  阶梯函数是一类特殊的简单函数, 每块定义域 `E_i` 都是 `RR^n` 中互不相交的二进方体.
 </p>
 
 <p class="lemma">

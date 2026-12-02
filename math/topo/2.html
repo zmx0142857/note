@@ -326,10 +326,44 @@
   </li>
 </ol>
 
-<p class="example">
-  欧氏空间 `RR^n` 是可分度量空间, 因此它第二可数, 拓扑基为
+<ol class="example" id="exp-binary-hypercube">
+  <b>`RR^n` 的拓扑基与二进方体</b>
+  <li>
+    欧氏空间 `RR^n` 是可分度量空间, 因此它第二可数, 拓扑基为
+    <span class="formula">
+      `{B(x, 1//n): x in QQ^n, n in ZZ^+}`.
+    </span>
+  </li>
+  <li>
+    `RR^n` 的另一个构造叫做<b>二进方体</b>, 定义如下:
+    先按整数点将整个空间分为可列个边长为 1 的半开闭方体
+    <span class="formula">
+      `I_(k_1, cdots k_n) = {(x_1, cdots, x_n): floor(x_i) = k_i, i = 1, cdots, n}`,
+      `quad k_i in ZZ`.
+    </span>
+    这些半开闭方体的全体记作 `Gamma_0`. 然后将每个 `I in Gamma_0` 细分为 `2^n`
+    个边长为 `1//2` 的半开闭方体, 它们的全体记作 `Gamma_1`.
+    一般地, `Gamma_k` 是可列个边长为 `2^-k` 的半开闭方体.
+    令 `Gamma := uuu_(k ge 0) Gamma_k`, `Gamma` 的成员称为二进方体.
+    可以证明 `RR^n` 中每个开集都能写成可数个<b>互不相交</b>的二进方体之并.
+    不过, 二进方体并不是开集, 所以 `Gamma` 不算是 `RR^n` 的拓扑基.
+  </li>
+</ol>
+
+<p class="proof">
+  只证 2. 设 `G sube RR^n` 是开集,
+  将 `Gamma_0` 中含于 `G` 的方体的全体记作 `H_0`,
+  `Gamma_1` 中含于 `G\\uuu_(I in H_0) I` 的方体全体记作 `H_1`,
+  依此类推, `Gamma_k` 中含于
   <span class="formula">
-    `{B(x, 1//n): x in QQ^n, n in ZZ^+}`.
+    `G\\uuu_(i=0)^(k-1) uuu_(I in H_i) I`
+  </span>
+  的方体全体记作 `H_k`.
+  `AA x in G`, 由于 `H_k` 中的二进方体边长 `2^-k` 趋于零, 必存在 `k` 和 `I in H_k`
+  使得 `x in I sube G`.
+  这证明了
+  <span class="formula">
+    `G = uuu_(k ge 0) uuu_(I in H_k) I`.
   </span>
 </p>
 

@@ -304,65 +304,54 @@
 </div>
 
 <p class="theorem">
-	<b>Hölder 不等式 (Hardy 不等式)</b>
-	设 `x_k, y_k gt 0`, `k = 1, 2, cdots, n`.
-	`p, q gt 1` 且 `1/p+1/q = 1`. 则
-	<span class="formula">
-		`sum_(k=1)^n x_k y_k le (sum_(k=1)^n x_k^p)^(1/p) (sum_(k=1)^n
-		y_k^q)^(1/q)`,
-	</span>
-	等号成立当且仅当所有 `x_k^p/y_k^q` 都相等 (都等于 `(sum x_k^p)/(sum
-	y_k^q)`).
-	分别以 `x_k, y_k` 替换 `x_k^p`, `y_k^q`, 得到另一形式:
-	<span class="formula">
-		`sum_(k=1)^n x_k^(1/p) y_k^(1/q) le (sum_(k=1)^n x_k)^(1/p)
-		(sum_(k=1)^n y_k)^(1/q)`,
-	</span>
-	等号成立当且仅当所有 `x_k/y_k` 都相等 (都等于 `(sum x_k)/(sum y_k)`).
-	特别取 `p = q = 2` 时, 得到 Cauchy 不等式.
+  <b>Hölder 不等式 (Hardy 不等式)</b>
+  设 `x_k, y_k gt 0`, `k = 1, 2, cdots, n`.
+  `p, q gt 1` 且 `1//p+1//q = 1`. 则
+  <span class="formula">
+    `sum_(k=1)^n x_k y_k le (sum_(k=1)^n x_k^p)^(1//p) (sum_(k=1)^n y_k^q)^(1//q)`,
+  </span>
+  等号成立当且仅当所有 `x_k^p/y_k^q` 都相等 (都等于 `(sum x_k^p)/(sum y_k^q)`).
+  特别取 `p = q = 2` 时, 得到 Cauchy 不等式.
 </p>
 
 <p class="proof">
-	记 `sum_(k=1)^n x_k^p = A`, `sum_(k=1)^n y_k^q = B`.
-	使用 Young 不等式, 对 `k = 1, 2, cdots, n` 有
-	<span class="formula">
-		`(x_k^p/A)^(1/p) (y_k^q/B)^(1/q)`
-		`le 1/p x_k^p/A + 1/q y_k^q/B`.
-	</span>
-	关于 `k` 求和,
-	<span class="formula">
-		`1/(A^(1/p) B^(1/q)) sum_(k=1)^n x_k y_k le 1/p + 1/q = 1`.
-	</span>
-	所以原不等式成立. 由 Young 不等式的取等条件容易推出 Hölder
-	不等式的取等条件.
+  记 `(sum_(k=1)^n x_k^p)^(1//p) = A`, `(sum_(k=1)^n y_k^q)^(1//q) = B`.
+  使用 Young 不等式, 对每个 `k` 有
+  <span class="formula">
+    `x_k/A y_k/B le 1/p (x_k/A)^p + 1/q (y_k/B)^q`.
+  </span>
+  求和得到
+  <span class="formula">
+    `1/(A B) sum_(k=1)^n x_k y_k le 1/p + 1/q = 1`.
+  </span>
+  所以原不等式成立. 由 Young 不等式的取等条件容易推出 Hölder
+  不等式的取等条件.
 </p>
 
 <p class="corollary">
-	<b>Minkowski 不等式</b>
-	设 `x_k, y_k gt 0`, `k = 1, 2, cdots, n`. 又设 `p ge 1`, 则
-	<span class="formula">
-		`(sum_(k=1)^n (x_k+y_k)^p)^(1/p) le (sum_(k=1)^n x_k^p)^(1/p) +
-		(sum_(k=1)^n y_k^p)^(1/p)`.
-	</span>
-	Minkowski 不等式适合用作一些度量空间的三角不等式.
+  <b>Minkowski 不等式</b>
+  设 `x_k, y_k gt 0`, `k = 1, 2, cdots, n`. 又设 `p ge 1`, 则
+  <span class="formula">
+    `(sum_(k=1)^n (x_k+y_k)^p)^(1//p) le (sum_(k=1)^n x_k^p)^(1//p) + (sum_(k=1)^n y_k^p)^(1//p)`.
+  </span>
+  Minkowski 不等式适合用作一些度量空间的三角不等式.
 </p>
 
 <p class="proof">
-	`p = 1` 的情形是平凡的. 下面设 `p gt 1`,
-	取实数 `q` 使得 `1/p + 1/q = 1`. 由 Hölder 不等式有
-	<span class="formula">
-		`sum_(k=1)^n x_k (x_k+y_k)^(p//q) le (sum_(k=1)^n x_k^p)^(1/p)
-		(sum_(k=1)^n (x_k+y_k)^p)^(1/q)`,<br/>
-		`sum_(k=1)^n y_k (x_k+y_k)^(p//q) le (sum_(k=1)^n y_k^p)^(1/p)
-		(sum_(k=1)^n (x_k+y_k)^p)^(1/q)`.
-	</span>
-	两式相加, 注意 `p/q + 1 = p/q + p/p = p`,
-	<span class="formula">
-		`sum_(k=1)^n (x_k+y_k)^p`
-		`le [(sum_(k=1)^n x_k^p)^(1/p) + (sum_(k=1)^n y_k^p)^(1/p)]`
-		`(sum_(k=1)^n (x_k+y_k)^p)^(1/q)`.
-	</span>
-	两边同乘以 `(sum_(k=1)^n (x_k+y_k)^p)^(-1/q)` 即得结果.
+  `p = 1` 的情形是平凡的. 下面设 `p gt 1`,
+  取实数 `q` 使得 `1//p + 1//q = 1`.
+  记 `S = sum (x_k+y_k)^p`,
+  将 S 拆成两项分别应用 Hölder 不等式,
+  <span class="formula align">
+    `S = sum (x_k+y_k) (x_k+y_k)^(p-1)`<br>
+    `= sum x_k (x_k+y_k)^(p-1) + sum y_k (x_k+y_k)^(p-1)`<br>
+    `le (sum x_k^p)^(1//p) (sum (x_k+y_k)^((p-1)q))^(1//q)`<br>
+    `+ (sum y_k^p)^(1//p) (sum (x_h+y_k)^((p-1)q))^(1//q)`.
+  </span>
+  注意 `(p-1)q = p (1-1//p) q = p`, 所以
+  <span class="formula">
+    `S le ((sum x_k^p)^(1//p) + (sum y_k^p)^(1//p)) S^(1//q)`.
+  </span>
 </p>
 
 <p class="example">
