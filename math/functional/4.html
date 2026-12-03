@@ -204,7 +204,7 @@
 
 <h2>正交性</h2>
 
-<h3>正交补与正交基</h3>
+<h3>正交补与正交集</h3>
 
 <ol class="definition">
   <li>
@@ -256,41 +256,49 @@
 </ol>
 
 <ol class="definition">
-  <b>正交集与正交基</b>
+  <b>正交集</b>
   设 `X` 是内积空间, `S` 是不含 `0` 的非空子集.
   <li>
     如果对 `AA e_alpha, e_beta in S`, `e_alpha != e_beta` 有 `(e_alpha, e_beta) = 0`,
     则称 `S` 是 `X` 的一个<b>正交集</b>.
   </li>
   <li>称正交集 `S` 是<b>规范</b>的或<b>标准</b>的, 如果 `S` 中元素的模长都等于 `1`.
-    任给一个正交集 `{e_alpha}`, 显然 `{e_alpha // ||e_alpha||}` 是正交规范集,
-    这个操作称为<b>标准化</b>.
+    任意正交集 `{e_alpha}` 经过标准化就可得到正交规范集 `{e_alpha // ||e_alpha||}`
+    (又叫标准正交系).
   </li>
   <li>称正交集 `S` 是<b>完备</b>的, 如果 `S^_|_ = {0}`, 即不存在非零元素与 `S` 正交.</li>
-  <li>称正交集 `S` 是<b>封闭</b>的, 如果 `"span"(S) = X`, 此时也称 `S` 是一个<b>正交基</b>.
-    `AA x in X` 都能被 `S` 中元素线性表示:
-    <span class="formula">
-      `x = "有限和" sum_alpha k_alpha e_alpha`, `quad e_alpha in S`.
-    </span>
-    其中 `k_alpha` 称为 `x` 的 <b>Fourier 系数</b>. 由于
-    <span class="formula">
-      `(x, e_alpha)`
-      `= sum_beta k_beta (e_beta, e_alpha)`
-      `= k_alpha (e_alpha, e_alpha)`.
-    </span>
-    故 `k_alpha = (x, e_alpha)//(e_alpha, e_alpha)`.
-  </li>
-  在 Hilbert 空间中, 正交集的完备性与封闭性是等价的, 参见下节.
 </ol>
+
+<ol class="example">
+  <li>`L^2[-pi, pi]` 中的三角函数列是一个正交规范集:
+    <span class="formula">
+      `1/sqrt(2pi), 1/sqrt pi cos x, 1/sqrt pi sin x, cdots, 1/sqrt pi cos n x, 1/sqrt pi sin n x, cdots`
+    </span>
+  </li>
+  <li>`L^2[0, 2pi]` 中的指数函数列是一个正交规范集:
+    <span class="formula">
+      `e_n(t) = 1/sqrt(2pi) "e"^(pi"i"t)`,
+      `quad n in ZZ`.
+    </span>
+  </li>
+  <li><a href="../numeric/2.html">Legendre 多项式</a>构成 `L^2([-1, 1])` 中的正交集.</li>
+  <li><a href="../analysis/9.html">Bessel 函数</a>构成正交集.</li>
+</ol>
+
+<p>正交集一定线性无关, 事实上如果有限个元素的线性组合为零: `sum_i k_i e_i = 0`,
+  则由勾股定理 `sum_i |k_i|^2 = 0`, 故每个 `k_i = 0`.
+  反之, 给定一列线性无关元素, 可以构造出一个正交集:
+</p>
 
 <p class="theorem">
   <b>Schmidt 正交化</b>
   设 `{x_n}` 是内积空间 `X` 中一列线性无关的元素,
-  则 `{y_n}` 是 `X` 中的正交集, 其中
+  构造 `{y_n}` 如下,
   <span class="formula">
     `y_1 = x_1`,<br>
     `y_n = x_n - sum_(i=1)^(n-1) ((x_n, y_i))/((y_i, y_i)) y_i`.
   </span>
+  容易验证对任意 `j lt n` 有 `(y_n, y_j) = 0`, 因此 `{y_n}` 是 `X` 中的正交集.
 </p>
 
 <p>为寻找完备正交集, 让我们回顾线性空间必有基的证明:</p>
@@ -353,153 +361,225 @@
 
 <h3>Bessel 不等式与 Parseval 等式</h3>
 
-<ol class="lemma">
-  设 `S = {e_n}` 是内积空间 `X` 中可数的正交规范集.
-  `AA x in X`, 令 `x_n` 是 `x` 的前 `n` 项近似:
+<p class="remark">
+  Hilbert 空间中, 正交集的完备性与封闭性是等价的, 本节我们就来建立这个重要结论.
+  首先需要定义正交集的封闭性.
+  考虑内积空间的任意元素 `x in X` 和一个正交规范集 `S`, 若 `x in "span"(S)`,
+  则 `x` 可以表示为 `S` 中有限个元素的线性组合:
   <span class="formula">
-    `x_n = sum_(i=1)^n (x, e_i) e_i`.
+    `x = "有限和" sum_alpha k_alpha e_alpha`, `quad e_alpha in S`.
   </span>
-  则有
+  为了求出 `k_alpha`, 上式两边与 `e_alpha` 作内积得到
   <span class="formula">
-    `||x_n||^2 = sum_(i=1)^n |(x, e_i)|^2`,
-    `quad x - x_n _|_ x_n`.
+    `(x, e_alpha)`
+    `= sum_beta k_beta (e_beta, e_alpha)`
+    `= k_alpha (e_alpha, e_alpha) = k_alpha`.
   </span>
-  进一步如果 `x_n to y`, 则有
-  <span class="formula">
-    `||y||^2 = sum_(n ge 1) |(x, e_n)|^2`,
-    `quad x - y _|_ y`.
-  </span>
-</ol>
+  将有限和推广至无限, 引出如下定义:
+</p>
 
-<ol class="proof">
-  <li>计算
-    <span class="formula">
-      `||x_n||^2`
-      `= (sum_i (x, e_i) e_i, sum_j (x, e_j) e_j)`
-      `= sum_i sum_j (x, e_i) bar((x, e_j)) (e_i, e_j)`
-      `= sum_i |(x, e_i)|^2`.
-    </span>
-  </li>
-  <li>计算
-    <span class="formula">
-      `(x - x_n, x_n)`
-      `= (x, x_n) - (x_n, x_n)`
-      `= sum_i |(x, e_i)|^2 - sum_i |(x, e_i)|^2`
-      `= 0`.
-    </span>
-  </li>
-  <li>由 2. 应用勾股定理 (`x` 为斜边, `x_n` 和 `x - x_n` 为直角边),
-    <span class="formula">
-      `0 le ||x - x_n||^2 = ||x||^2 - ||x_n||^2`,
-    </span>
-    然后在 1. 的两边令 `n to oo` 即得结论. 级数的收敛性由不等式 `||x_n||^2 le ||x||^2` 保证.
-  </li>
-  <li>由内积的连续性, `(x - y, y) = lim_(n to oo) (x - x_n, x_n) = 0`.</li>
-</ol>
-
-<ol class="theorem">
-  <b>Bessel 不等式</b>
-  <li>
-    设 `S = {e_alpha}` 是内积空间 `X` 中的正交规范集, 则 `AA x in X`,
-    <span class="formula">
-      `||x||^2 ge sum_alpha |(x, e_alpha)|^2`.
-    </span>
-    上式右端是 `x` 的 Fourier 系数的模平方和,
-    其中只有至多可数项不等于 `0`.
-  </li>
-  <li>若 `X` 是 Hilbert 空间, 我们还能得到等式
-    <span class="formula">
-      `||x||^2 - sum_alpha |(x, e_alpha)|^2`
-      `= ||x - sum_alpha (x, e_alpha) e_alpha||^2`.
-    </span>
-  </li>
-</ol>
-
-<ol class="proof">
-  <li>由引理, 对 `S` 的任意有限子集成立
-    <span class="formula">
-      `||x||^2 ge sum_(i=1)^n |(x, e_i)|^2`,
-      `quad AA n in NN`.
-      <span class="label">(`ast`)</span>
-    </span>
-    固定 `n in NN`, 至多只有 `n-1` 个 `e_alpha in S` 使得
-    `|(x, e_alpha)|^2 gt ||x||^2//n`.  取交集
-    <span class="formula">
-      `T := nnn_(n ge 1) { e_alpha: |(x, e_alpha)|^2 le ||x||^2//n }`
-      `= {e_alpha: (x, e_alpha) = 0}`,
-    </span>
-    则 `S - T` 是至多可数集, 从而级数中只有至多可数项使得 `(x, e_alpha) != 0`.
-    再由 (`ast`) 式即得结论.
-  </li>
-  <li>`(x, e_alpha) != 0` 的项只有至多可数个, 因此只需证
-    <span class="formula">
-      `||x||^2 - sum_(n ge 1) |(x, e_n)|^2`
-      `= ||x - sum_(n ge 1) (x, e_n) e_n||^2`.
-    </span>
-    由 1. 级数 `sum_(n ge 1) |(x, e_n)|^2` 收敛,
-    从而对任意正整数 `m lt n`, 由引理
-    <span class="formula align">
-      `||sum_(i=m)^n (x, e_i) e_i||^2`
-      `= sum_(i=m)^n |(x, e_i)|^2`
-      `to 0`, `(m to oo)`.
-    </span>
-    于是 `x_n = sum_(i=1)^n (x, e_i) e_i` 是基本列.
-    记 `x_n to y`, 由引理有
-    <span class="formula">
-      `||y||^2 = sum_(n ge 1) |(x, e_n)|^2`,
-      `quad x - y _|_ y`.
-    </span>
-    于是由勾股定理得
-    <span class="formula">
-      `||x||^2 - ||y||^2 = ||x - y||^2`.
-    </span>
-  </li>
-</ol>
-
-<ol class="theorem">
-  <b>Parseval 等式</b>
-  设 `S = {e_alpha}` 是 Hilbert 空间 `X` 中的正交规范集, 则以下三条等价:
-  <li>`S` 封闭, 即 `S` 是正交基;</li>
-  <li>`S` 完备, 即 `S^_|_ = {0}`;</li>
-  <li>Bessel 不等式取得等号, 即 `AA x in X`, `||x||^2 = sum_alpha |(x, e_alpha)|^2`.</li>
-</ol>
-
-<ol class="proof">
-  <li>`rArr` 2. 若 `S` 不完备, 则存在非零向量 `x` 使得 `x _|_ S`.
-    于是 `AA e_alpha in S`, `(x, e_alpha) = 0`.
-    由封闭性得到 `x = sum_alpha (x, e_alpha) e_alpha = 0`, 矛盾.
-  </li>
-  <li>`rArr` 3. 若 `EE x in X` 使 Parseval 等式不成立, 则由 Hilbert 空间中的等式
-    <span class="formula">
-      `||x - sum_alpha (x, e_alpha) e_alpha||^2`
-      `= ||x||^2 - sum_alpha |(x, e_alpha)|^2`
-      `gt 0`.
-    </span>
-    记 `y = sum_alpha (x, e_alpha) e_alpha`, 则 `x - y != 0`,
-    然而对 `AA e_alpha in S` 有
-    <span class="formula">
-      `(x - y, e_alpha)`
-      `= (x, e_alpha) - (y, e_alpha)`
-      `= (x, e_alpha) - sum_beta (x, e_beta) (e_beta, e_alpha)`
-      `= (x, e_alpha) - (x, e_alpha)`
-      `= 0`.
-    </span>
-    这指出 `x - y in S^_|_`, 与 `S` 的完备性矛盾.
-  </li>
-  <li>`rArr` 1. `AA x in X`, 同样由 Hilbert 空间中的等式
-    <span class="formula">
-      `||x - sum_alpha (x, e_alpha) e_alpha||^2`
-      `= ||x||^2 - sum_alpha |(x, e_alpha)|^2`
-      `= 0`,
-    </span>
-    因此 `x = sum_alpha (x, e_alpha) e_alpha`.
-  </li>
+<ol class="definition">
+  设 `S = {e_alpha}` 是内积空间 `X` 中的正交规范集.
+  `AA x in X`,
+  <li>称 `hat x = {(x, e_alpha)}` 是 `x` 关于 `S` 的 <b>Fourier 系数</b>, 并且记 `||hat x||^2 = sum_alpha |(x, e_alpha)|^2`;</li>
+  <li>称 `sum_alpha (x, e_alpha) e_alpha` 是 `x` 关于 `S` 的 <b>Fourier 级数</b>, 记作 `x ~ sum_alpha (x, e_alpha) e_alpha`.</li>
+  如果 `AA x in X` (关于 `S`) 的 Fourier 级数都收敛到 `x` 自己, 就称 `S` 是<b>封闭的</b>, 或称 `S` 是一个<b>正交基</b>.
 </ol>
 
 <p class="remark">
-  由完备正交集的存在性立即知道, 非零 Hilbert 空间必有<b>正交规范基</b>.
-  而且 Parseval 等式正是无穷维版本的勾股定理.
+  以上定义可能涉及到无穷项甚至不可数项的求和.
+  好消息是在可分空间中, `S` 一定可数, 这是因为 `AA e_alpha != e_beta`, 根据勾股定理有
+  <span class="formula">
+    `||e_alpha - e_beta||^2 = ||e_alpha||^2 + ||e_beta||^2 = 2`.
+  </span>
+  如果 `S` 不可数, 则 `X` 不可能存在可数稠密子集.
+  反之在不可分空间中, `S` 不一定可数, 但可以证明, 只有至多可数个 Fourier 系数是非零的:
 </p>
+
+<ol class="theorem">
+  <b>Bessel 不等式</b>
+  设 `S = {e_alpha}` 是内积空间 `X` 中的正交规范集, `x in X` 是任意元素.
+  <li>有限情形: 对 `S` 的任意有限子集 `{e_i}_(i=1)^n`,
+    记
+    <span class="formula">
+      `y_n = sum_(i=1)^n (x, e_i) e_i`,<br>
+      `||hat x_n||^2 = sum_(i=1)^n |(x, e_i)|^2`,
+    </span>
+    则下式成立:
+    <span class="formula">
+      `||hat x_n||^2 + ||x-y_n||^2 = ||x||^2`,<br>
+      特别 `||hat x_n||^2 le ||x||^2`.
+    </span>
+  </li>
+  <li>一般情形: `x` 的 Fourier 系数 `(x, e_alpha)` 只有至多可数个非零,
+    且仍成立不等式 `||hat x||^2 le ||x||^2`.
+  </li>
+  <li>若 `X` 是 Hilbert 空间, 则 Fourier 级数一定收敛. 设它收敛到 `y`,
+    则有等式 `||hat x||^2 + ||x-y||^2 = ||x||^2`.
+  </li>
+</ol>
+
+<ol class="proof">
+  <li>记
+    `y_n` 可以视为 Fourier 级数的前 `n` 项近似.
+    计算知
+    <span class="formula">
+      `||y_n||^2`
+      `= (sum_i (x, e_i) e_i, sum_j (x, e_j) e_j)`
+      `= sum_i sum_j (x, e_i) bar((x, e_j)) (e_i, e_j)`
+      `= sum_i |(x, e_i)|^2 = ||hat x_n||^2`.
+    </span>
+    另一方面 `y_n` 与余项垂直, 即 `x - y_n _|_ y_n`. 这是因为
+    <span class="formula">
+      `(x - y_n, y_n)`
+      `= (x, y_n) - (y_n, y_n)`
+      `= sum_i |(x, e_i)|^2 - sum_i |(x, e_i)|^2`
+      `= 0`.
+    </span>
+    应用勾股定理 (`x` 为斜边, `y_n` 和 `x - y_n` 为直角边),
+    <span class="formula">
+      `0 le ||x - y_n||^2 = ||x||^2 - ||y_n||^2`.
+    </span>
+  </li>
+  <li>
+    由 1. 知对 `S` 的任意有限子集成立
+    <span class="formula">
+      `sum_(i=1)^n |(x, e_i)|^2 le ||x||^2`,
+      `quad AA n in NN`.
+    </span>
+    固定 `n in NN`, 至多只有 `n-1` 个 `e_alpha in S` 使得
+    `|(x, e_alpha)|^2 gt ||x||^2//n`. 于是集合
+    <span class="formula">
+      `uuu_(n ge 1) { e_alpha: |(x, e_alpha)|^2 gt ||x||^2//n }`
+      `= {e_alpha: (x, e_alpha) != 0}`,
+    </span>
+    是至多可数集, 从而 Fourier 系数只有至多可数个非零.
+    令 `n to oo`, 由 `||hat x_n||^2 le ||x||^2` 立即得到 `||hat x||^2 le ||x||^2`.
+    注意, 这只能说明 `||hat x||^2 = sum_alpha |(x, e_alpha)|^2` 收敛, 不能说明 Fourier 级数一定收敛.
+  </li>
+  <li>由 2. 知 Fourier 系数只有至多可数个非零, 因此 `x` 的 Fourier 级数可以写为
+    <span class="formula">
+      `x ~ sum_(n ge 1) (x, e_n) e_n`.
+    </span>
+    级数的前 `n` 项和记为 `y_n`.
+    由 1. 级数 `sum_(n ge 1) |(x, e_n)|^2` 收敛,
+    故 `m lt n` 时,
+    <span class="formula">
+      `||y_n - y_m||^2`
+      `= norm(sum_(i=m+1)^n (x, e_i) e_i)^2`
+      `= sum_(i=m+1)^n |(x, e_i)|^2`
+      `to 0`, `(m to oo)`.
+    </span>
+    这说明 `y_n` 是基本列.
+    在 Hilbert 空间中设 `y_n to y`, 令 `n to oo`, 则 1. 的结论
+    <span class="formula">
+      `||y_n||^2 = ||hat x_n||^2`,
+      `quad (x - y_n, y_n) = 0`
+    </span>
+    变成
+    <span class="formula">
+      `||y||^2 = ||hat x||^2`,
+      `quad (x - y, y) = 0`.
+    </span>
+    于是由勾股定理得
+    <span class="formula">
+      `||hat x||^2 + ||x - y||^2`
+      `= ||y||^2 + ||x-y||^2 = ||x||^2`.
+    </span>
+  </li>
+</ol>
+
+<p class="corollary">
+  设 `S = {e_i}_(i=1)^n` 是内积空间 `X` 中有限的正交规范集, `x in X` 是任意元素.  令
+  <span class="formula">
+    `y_n = sum_(i=1)^n k_i e_i`.
+  </span>
+  则当 `k_i = (x, e_i)`, `i = 1, cdots, n` 时, `||x - y_n||` 取得最小值.
+  因此 Fourier 级数某种程度上是 `x` 的最佳估计.
+</p>
+
+<p class="proof">
+  记 `c_i = (x, e_i)`, 计算知
+  <span class="formula align">
+    `||x - y_n||^2`
+    `= ||x||^2 + ||y_n||^2 - 2"Re"(x, y_n)`<br>
+    `= ||x||^2 + sum_i |k_i|^2 - 2"Re"sum_i bar k_i c_i`<br>
+    `= ||x||^2 + sum_i |k_i - c_i|^2 - sum_i |c_i|^2`<br>
+    `ge ||x||^2 - ||hat x_n||^2`.
+  </span>
+  等号成立当且仅当 `k_i = c_i`, `i = 1, cdots, n`.
+</p>
+
+<ol class="theorem">
+  <b>Parseval 等式</b>
+  设 `S = {e_alpha}` 是 Hilbert 空间 `X` 中的正交规范集, 则以下各条等价:
+  <li>Bessel 不等式取得等号, 即 `AA x in X`, `||hat x||^2 = ||x||^2`, 称为 Parseval 等式;</li>
+  <li>`S` 封闭, 即 `S` 是正交基; 换言之 `AA x in X` 的 Fourier 级数都收敛到自己;</li>
+  <li>`S` 完备, 即 `S^_|_ = {0}`;</li>
+  <li>`X = bar("span"(S))`.</li>
+</ol>
+
+<ol class="proof">
+  <li>`iff` 2. 从 Hilbert 空间中的等式 `||hat x||^2 + ||x-y||^2 = ||x||^2`
+    立即看出 `x = y` `iff ||hat x||^2 = ||x||^2`.
+  </li>
+  <li>`rArr` 3. `AA x in X`, 若 `x _|_ S`, 即 `AA e_alpha in S`, `(x, e_alpha) = 0`.
+    又由封闭性 `x` 等于自己的 Fourier 级数: `x = sum_alpha (x, e_alpha) e_alpha = 0`.
+    这说明 `S` 完备.
+  </li>
+  <li>`rArr` 2.
+    `AA x in X`, 设它的 Fourier 级数收敛到 `y`.
+    对 `AA e_alpha in S`, 利用内积的连续性逐项求内积:
+    <span class="formula">
+      `(x - y, e_alpha)`
+      `= (x, e_alpha) - (sum_beta (x, e_beta) e_beta, e_alpha)`
+      `= (x, e_alpha) - (x, e_alpha)`
+      `= 0`.
+    </span>
+    这指出 `x - y in S^_|_`, 由完备性知道 `x - y = 0`.
+  </li>
+  <li>`rArr` 3. 这个方向其实不必假定 Hilbert 空间.
+    反设 `S` 不完备, 则存在非零元 `x in S^_|_`.
+    取 `delta = ||x||//2 gt 0`,
+    由 `X = bar("span"(S))`, `x` 可以用 `S` 中元素的线性组合近似:
+    <span class="formula">
+      `y = sum_(i=1)^n k_i e_i`,  `quad ||x - y|| lt delta`.
+    </span>
+    由于 `y in "span"(S)`, 有 `(x, y) = 0`.
+    于是应用 Cauchy 不等式
+    <span class="formula">
+      `||x||^2 = |(x, x) - (x, y)|`
+      `= |(x, x - y)|`
+      `le ||x|| * ||x-y||`
+      `lt ||x|| delta`
+      `= ||x||^2//2`,
+    </span>
+    矛盾.
+  </li>
+  最后显然有 2 `rArr` 4, 证毕.
+</ol>
+
+<ol class="remark">
+  <li>
+    由完备正交集的存在性立即知道, 非零 Hilbert 空间必有<b>正交规范基</b>.
+  </li>
+  <li>
+    Parseval 等式正是无穷维版本的勾股定理, 而 Bessel 不等式是无穷维版本的“斜边大于直角边”.
+  </li>
+</ol>
+
+<p class="corollary">
+  关于 `L^2(Omega)` 与 `l^2` 空间的关系, 我们有如下的 <b>Riesz-Fischer 定理</b>:
+  设 `S = {e_n}_(n ge 1)` 是 `L^2(Omega)` 的正交规范集 (由 `L^2` 可分知道 `S` 可数),
+  则对任意实数列 `c in l^2`, 都存在 `f in L^2(Omega)` 使得
+  <span class="formula">
+    `(f, e_n) = c_n`,
+    `quad n = 1, 2, cdots`.
+  </span>
+  事实上 `L^2` 是 Hilbert 空间, 所以取 `f = sum_(n ge 1) (f, e_n) e_n` 即可.
+</p>
+
+<h3>可分 Hilbert 空间</h3>
 
 <p class="definition">
   称两个内积空间 `X_1, X_2` 同构, 如果存在线性同构 `T: X_1 to X_2` 使得
@@ -521,6 +601,7 @@
       l^2, if |S| = oo
     :}`.
   </span>
+  特别地, `L^2(Omega) ~= l^2`.
 </p>
 
 <ol class="proof">
