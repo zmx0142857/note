@@ -204,40 +204,27 @@ td.blue {
 <h2>代数</h2>
 
 <ol class="definition">
-  <b>代数 (algebra)</b> 设 `R` 为交换幺环, `M` 是 `R` 上的左模, `(*)` 是 `R`-双线性映射,
-  即 `AA a, b in R`, `x, y, z in M`,
+  <b>代数 (algebra)</b> 设 `R` 为交换幺环, `A` 是 `R` 上的左模, `(*)` 是 `R`-双线性映射,
+  即 `AA a, b in R`, `x, y, z in A`,
   <span class="formula">
     `(a x + b y) * z = a (x * z) + b (y * z)`,<br>
     `z * (a x + b y) = a (z * x) + b (z * y)`.
   </span>
-  则称 `(*)` 是 `M` 上的乘法, `(M, *)` 是 `R` 上的一个<b>代数</b>, 或简称 <b>`R`-代数</b>.
-  <li>同态: 若 `M`, `N` 是 `R`-代数, `f: M to N` 是 `R`-模同态,
-    且满足 `AA x, y in M`, `f(x * y) = f(x) * f(y)`, 则称 `f` 是 `M` 到 `N` 的 `R`-代数同态.
+  则称 `(*)` 是 `A` 上的乘法, `(A, *)` 是 `R` 上的一个<b>代数</b>, 或简称 <b>`R`-代数</b>.
+  <li>同态: 若 `A`, `B` 是 `R`-代数, `f: A to B` 是 `R`-模同态,
+    且满足 `AA x, y in A`, `f(x * y) = f(x) * f(y)`, 则称 `f` 是 `A` 到 `B` 的 `R`-代数同态.
   </li>
   <li>结合、交换、含幺、可除:
-    若 `M` 上的乘法满足结合律/交换律/有幺元/无零因子, 则分别称代数 `M` 是结合的/交换的/含幺的/可除的.
-    其中幺元指 `x 1 = 1 x = x`,
-    无零因子指 `x y = 0 rArr x = 0 or y = 0`.
-  </li>
-  <li>赋范:
-    若代数 `M` 上配备了一个内积 `(*,*)` 使得
-    <span class="formula">
-      `(x y, x y) = (x, x) (y, y)`,
-    </span>
-    就称 `M` 是<b>赋范</b>的.
-    设 `M` 是一个赋范可除代数, `x, y` 的实部为零, 它们的<b>叉积</b>定义为相乘取虚部:
-    <span class="formula">
-      `x xx y`
-      `:= "Im"(x y)`
-      `= 1/2 (x y - y x)`
-      `= 1/2 [x, y]`.
-    </span>
+    若 `A` 上的乘法满足结合律/交换律/有幺元/非零元都有逆,
+    则分别称代数 `A` 是结合的/交换的/含幺的/可除的.
+    其中幺元指 `x 1 = 1 x = x`.
+    可除代数必定含幺, 它的非零元素构成乘法群.
   </li>
 </ol>
 
 <ol class="example">
   <li>`R` 自身是一个 `R`-代数.</li>
-  <li>若 `A` 是 `R` 上的含幺结合代数, 则 `A` 为一幺环.</li>
+  <li>若 `A` 是 `R` 上的 (含幺) 结合代数, 则 `A` 为一 (幺) 环.</li>
   <li>自同态代数: `R`-模 `M` 的全体自同态 `"End"(M)` 关于映射的复合构成一个 `R`-代数.</li>
   <li>矩阵代数: 环 `R` 上的全体 `n` 阶矩阵 `M_n(R)` 关于矩阵乘法构成一个 `R`-代数.</li>
   <li>李代数: `bbb F`-线性空间 `fr g` 关于其上的 Lie 括积运算构成一个 `bbb F`-代数.
@@ -248,6 +235,18 @@ td.blue {
     </span>
   </li>
 </ol>
+
+<p class="example">
+  结合代数的幺化: 令 `A` 是 `R`-结合代数, 类似于环的幺化,
+  我们令 `hat A = A xx R`, 规定线性运算与乘法运算如下:
+  `AA x, y in A`, `k, l, r, s in R`,
+  <span class="formula">
+    `k (x, r) + l (y, s) = (k x + l y, k r + l s)`,<br>
+    `(x, r) (y, s) = (x y + s x + r y, r s)`.
+  </span>
+  则 `hat A` 是含幺结合代数, 幺元为 `(0, 1)`.
+  且 `x mapsto (x, 0)` 给出 `A to hat A` 的单同态.
+</p>
 
 <ol class="definition">
   <b>分级代数 (graded algebra)</b>
@@ -264,7 +263,10 @@ td.blue {
 </ol>
 
 <ol class="example enum">
-  <li>四元数: `bbb H = "span"{1, i, j, k}` 是 `RR` 上的 4 维赋范可除代数, 满足
+  <b>有限维可除代数</b>
+  根据 Frobenius 定理, 实数域上有限维可除结合代数只有 `RR`, `CC`, `bb H`,
+  如果不要求结合律, 则还有八元数代数.
+  <li>四元数: `bbb H = "span"{1, i, j, k}` 是 `RR` 上的 4 维可除代数, 满足
     <span class="formula">
       `i^2 = j^2 = k^2 = i j k = -1`.
     </span>
@@ -281,7 +283,7 @@ td.blue {
     </div>
   </li>
   <li>[<a href="https://zhuanlan.zhihu.com/p/110997893" target="_blank">知乎@法会因由</a>]
-    八元数: `bbb O = "span"{1, e_1, cdots, e_7}` 是 `RR` 上的 8 维赋范可除代数.
+    八元数: `bbb O = "span"{1, e_1, cdots, e_7}` 是 `RR` 上的 8 维可除代数.
     它的运算法则可以用 Fano 平面 `PG(2,2)` 来记忆: Fano 平面有 7 个点和 7 条边, 每条边上有 3 个点,
     每个点是 3 条边的交点. 顺着箭头方向: `e_1 e_2 = e_4`; 逆着箭头方向: `e_2 e_1 = -e_4`.
     <ol>
@@ -296,6 +298,23 @@ td.blue {
       `(a, b)(c, d) := (a c - bar d b, d a + b bar c)`.
     </span>
     八元数的基也可以写成 `1, i, j, k, l, il, jl, kl`.
+  </li>
+</ol>
+
+<ol class="definition">
+  <b>子代数, 理想与商代数</b> 设 `A` 是代数,
+  <li>称子集 `J sube A` 是一个<b>子代数</b>, 如果 `J` 关于 `A` 上的运算封闭;</li>
+  <li>称子代数 `J sube A` 是一个<b>(双边) 理想</b>, 如果 `AA a in A`, `a J sube J`, `J a sube J`.
+    显然代数同态的核 `"Ker" varphi` 是一个理想.
+    含幺代数的真理想不含幺元和乘法可逆元; 反之若 `A` 是含幺交换代数,
+    任取乘法不可逆元 `a in A`, 则 `a A` 是一个真理想.
+  </li>
+  <li>设 `J` 为理想, 定义<b>商代数</b>为 `A//J := { a + J: a in A }`,
+    其上的数乘与加法按商模定义, 乘法自然地定义为
+    `(a + J)(b + J) := a b + J`.
+  </li>
+  <li><b>极大理想</b> 是指一个真理想 `J subne A`, 且不存在比它更大的真理想 `I` 使得 `J subne I subne A`.
+    在含幺交换代数中, 理想 `J` 是极大的, 当且仅当商代数 `A//J` 是可除的.
   </li>
 </ol>
 

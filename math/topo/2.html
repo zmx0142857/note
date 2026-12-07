@@ -1082,12 +1082,185 @@
   </li>
 </ol>
 
-
 <h2>连通性</h2>
 
-<h3>连通</h3>
+<ol class="definition">
+  <b>连通性</b> 对于非空点集 `E sube X`,
+  <li>称它<b>道路连通</b>, 如果 `E` 中的任意两点都能用 `E` 中的道路连接.
+    `E` 中的<b>道路 (或曲线)</b> 是指一个连续映射 `gamma: [0, 1] to E`.
+    如果 `gamma(0) = gamma(1)`, 则称它是闭的.
+    如果 `gamma` 为常值映射, 则称它为<b>点道路</b>.
+  </li>
+  <li>称它<b>连通</b>, 如果 `E` 不能写成子空间 `E` 中两个非空开集的不交并.
+    换言之不存在 `X` 中的开集 `V_1, V_2` 使得 `E` 是两个非空集合 `E nn V_1`, `E nn V_2` 的不交并.
+  </li>
+</ol>
 
-<h3>道路连通</h3>
+<ol class="corollary">
+  关于点集 `E` 连通性的以下说法等价:
+  <li>`E` 不能写成子空间中两个非空开集的不交并;</li>
+  <li>`E` 不能写成子空间中两个非空闭集的不交并;</li>
+  <li>子空间 `E` 中, 既开又闭的子集只有平凡子集 `O/` 与 `E`.</li>
+</ol>
+
+<p class="proposition">
+  点集 `E` 连通的等价表述: 对任意非空集合 `E_1, E_2`, 如果 `E` 能写为 `E_1, E_2` 的不交并,
+  那么 `E_1 nn bar(E_2)` 和 `E_2 nn bar(E_1)` 至少有一个非空.
+</p>
+
+<ol class="proof">
+  <li>`rArr`: 设 `E` 能写为两个非空子集 `E_1, E_2` 的不交并, 且 `E_1 nn
+    bar(E_2)` 和 `E_2 nn bar(E_1)` 均为空, 下证 `E` 不连通.
+    对任意 `x in E_1`, 则 `x !in bar(E_2)`, 存在 `x` 的开邻域 `V_x` 与 `E_2` 不交.
+    再令 `V_1 = uuu_(x in E_1) V_x`. 类似定义 `V_2 = uuu_(y in E_2) V_y`.
+    我们有 `V_1, V_2` 是开集, `E_1 sube V_1`, `E_2 sube V_2` 且 `V_1 nn E_2 = V_2 nn E_1 = O/`.
+    于是
+    <span class="formula">
+      `E nn V_1`
+      `= (E_1 uu E_2) nn V_1`
+      `= E_1`,<br>
+      `E nn V_2`
+      `= (E_1 uu E_2) nn V_2`
+      `= E_2`
+    </span>
+    是两个非空集合, 且 `E` 是它们的不交并.
+  </li>
+  <li>`lArr`: 设 `E` 不连通, 则存在开集 `V_1, V_2` 使得 `E` 是两个非空集合 `E_1 := E nn V_1`,
+    `E_2 := E nn V_2` 的不交并,
+    下证 `E_1 nn bar(E_2)`, `E_2 nn bar(E_1)` 均为空.
+    事实上 `AA x in E_1 sube V_1`, 存在 `x` 的开邻域 `U_x sube V_1`.  但
+    <span class="formula">
+      `U_x nn E_2`
+      `sube V_1 nn E nn V_2`
+      `= O/`.
+    </span>
+    这证明了 `x !in bar(E_2)`, 所以 `E_1 nn bar(E_2) = O/`. 类似可证 `E_2 nn bar(E_1) = O/`.
+  </li>
+</ol>
+
+<p class="proposition">
+  连续映射把连通集映为连通集, 道路连通集映为道路连通集.
+</p>
+
+<ol class="proof">
+  <li>设 `X` 连通, `f: X to Y` 连续,
+    不妨设 `f` 是满射, 否则可以考虑映射 `f: X to f(X)`.
+    如果 `B` 是 `Y` 的既开又闭子集,
+    则 `f^-1(B)` 是 `X` 的既开又闭子集,
+    由 `X` 连通知道 `f^-1(B) = O/` 或 `X`.
+    注意到 `f` 为满射, 故
+    <span class="formula">
+      `B = O/` `iff f^-1(B) = O/`,<br>
+      `B = Y` `iff f^-1(B) = X`.
+    </span>
+    所以 `Y` 连通.
+  </li>
+  <li>这是因为任意道路左复合一个连续映射, 结果仍是道路.</li>
+</ol>
+
+<p class="proof">
+  1. 的另一种证法.
+  设 `f: X to Y` 连续, `E` 是 `X` 的非空子集.
+  如果 `f(E)` 不连通, 则存在开集 `V_1, V_2 sube Y`, 使得 `f(E)` 能写成非空集合 `f(E) nn V_1`,
+  `f(E) nn V_2` 的不交并.
+  记 `U_i = f^-1(V_i)`, 则 `U_i` 是开集, `i = 1, 2`.
+  注意到
+  <span class="formula">
+    `x in E nn U_i`
+    `iff f(x) in f(E) nn V_i`,
+  </span>
+  所以 `E` 正是两个非空集 `E nn U_i`, `i = 1, 2` 的不交并, 从而不连通.
+</p>
+
+<p class="example">
+  <b>区间的连通性</b>
+  子集 `E sube RR` 是连通的, 当且仅当它是区间.
+  区间 `I` 定义为 `RR` 的子集, 满足 `AA x, y in I`,
+  如果 `x lt z lt y`, 则 `z in I`.
+</p>
+
+<ol class="proof">
+  <li>先证 `RR` 本身连通.
+    设 `A sube RR` 是非平凡子集, 且为闭集, 下证它不是开集.
+    取 `b in RR-A`, 则两个集合 `A_1 = {a in A: a gt b}`, `A_2 = {a in A: a lt b}`
+    至少有一个非空. 设 `A_1` 非空, 考虑 `a = inf A_1 ge b`,
+    由 `A` 为闭集知道 `a in A`, 从而 `a gt b`.
+    再由 `(b, a) nn A = O/` 知道 `a` 不是 `A` 的内点, `A` 不是开集.
+  </li>
+  <li>
+    `rArr`: 若 `E` 不是区间, 可取实数 `a lt c lt b` 使得 `a, b in E`, 但 `c !in E`.
+    记 `E_1 = E nn (-oo, c)`, `E_2 = E nn (c, +oo)`, 则 `E` 是 `E` 中非空开集 `E_1`, `E_2` 的不交并,
+    从而不连通.
+  </li>
+  <li>`lArr`: 若 `E` 是区间, 则 `E` 为以下形式之一:
+    <span class="formula">
+      `(a,b)`, `[a,b]`, `[a,b)`, `(a,b]`
+    </span>
+    其中 `-oo le a le b le +oo`.
+    无论哪种情形, 均可构造连续映射 `f` 使得 `E = f(RR)`, 故 `E` 连通.
+  </li>
+</ol>
+
+<p class="corollary">
+  <b>介值定理</b>
+  连通空间上的连续函数 `f: X to RR` 的像集 `f(X)` 是区间,
+  因此 `f` 能取得一切中间值.
+</p>
+
+<p class="proposition">
+  对一般点集 `E`, 道路连通 `rArr` 连通.
+  如果 `E` 是平面上的开集, 则二者等价.
+</p>
+
+<ol class="proof">
+  如果 `E` 中两点 `x, y` 能用 `E` 中的曲线连接, 就记作 `x ~ y`.
+  <li>`rArr`: `AA x, y in E`, 若 `x ~ y`, 则存在曲线 `gamma` 连接它们.
+    于是 `x, y` 在同一个连通分支 `gamma([0, 1])` 内,
+    这说明 `E` 只有一个连通分支.
+  </li>
+  <li>
+    `lArr`:
+    基于开球的证明.
+    设 `E` 是平面上的开集, 任取 `a in E`, 定义集合
+    <span class="formula">
+      `E_1 := [a] = {x in E: a ~ x}`,
+      `quad E_2 := E - E_1`.
+    </span>
+    则 `E` 是 `E_1, E_2` 的不交并, 下证 `E_1, E_2` 均为开集.
+    <br>
+    `AA x in E_1`, 则 `a ~ x`.
+    由于 `x` 是 `E` 的内点, 存在开球 `B(x, r) sube E`.
+    显然开球中任一点 `x_1` 都满足 `x ~ x_1`, 从而 `a ~ x_1`.
+    故 `B(x, r) sube E_1`, 这说明 `E_1` 是开集.
+    <br>
+    另一方面 `AA y in E_2`, 则 `a ≁ y`.
+    取开球 `B(y, s) sube E`, 则开球中的任一点 `y_1` 都满足 `a ≁ y_1`.
+    否则 `a ~ y_1` 和 `y_1 ~ y` 将推出 `a ~ y`.
+    于是 `B(y, s) sube E_2`, 这说明 `E_2` 是开集.
+    <br>
+    最后, 显然 `a in E_1` 故 `E_1` 非空, 从而由 `E` 的连通性, `E_2` 必然为空,
+    即 `E_1 = E`.
+  </li>
+</ol>
+
+<p class="example">
+  <b>拓扑学家的正弦曲线</b>
+  定义为 `RR^2` 的子集
+  <span class="formula">
+    `{(x, sin(1//x)): x in (0, 1)} uu {(0, y): y in [-1, 1]}`.
+  </span>
+  可以证明它是连通的, 但不是道路连通的.
+  🚧
+</p>
+
+<p class="definition">
+  一个点集的极大 (道路) 连通子集称为它的<b>(道路) 连通分支</b>.
+</p>
+
+<p class="corollary">
+  规定 `x ~ y` 当且仅当 `x, y` 可用 `X` 上的道路连接.
+  可以证明这是等价关系, 且 `X` 在该等价关系下分成的等价类恰为它的道路连通分支.
+</p>
 
 <h2>拓扑性质小结</h2>
 

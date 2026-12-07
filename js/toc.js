@@ -162,9 +162,10 @@ var tocData = [
           { "value": "1", "label": "度量空间", "date": "2025-06-12" },
           { "value": "2", "label": "赋范线性空间", "date": "2026-12-02" },
           { "value": "3", "label": "Banach 空间", "date": "2026-02-14" },
-          { "value": "4", "label": "Hilbert 空间", "date": "2026-02-28" },
+          { "value": "4", "label": "Hilbert 空间", "date": "2026-12-03" },
           { "value": "5", "label": "Sobolev 空间", "date": "2026-03-03" },
           { "value": "6", "label": "紧算子与 Fredholm 算子", "date": "2026-04-10" },
+          { "value": "7", "label": "Banach 代数", "date": "2026-12-04" },
         ]
       },
       {
@@ -185,7 +186,7 @@ var tocData = [
         "value": "lie",
         "label": "李群与李代数",
         "children": [
-          { "value": "0", "label": "矩阵李群", "date": "2023-12-20" },
+          { "value": "0", "label": "矩阵李群", "date": "2026-12-05" },
           { "value": "1", "label": "李代数初步", "date": "2024-09-23" }
         ]
       },
@@ -196,6 +197,7 @@ var tocData = [
           { "value": "1", "label": "拓扑空间与连续映射", "date": "2023-05-11" },
           { "value": "2", "label": "常见拓扑性质", "date": "2026-04-03" },
           { "value": "3", "label": "滤子和网", "date": "2026-03-30" },
+          { "value": "4", "label": "多面体和闭曲面的分类", "date": "2026-12-07" },
           { "value": "10", "label": "纽结理论", "date": "2025-01-14" },
         ]
       },

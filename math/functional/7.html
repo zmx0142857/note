@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+  <title>Banach 代数</title>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" type="text/css" href="../../css/note.css" />
+</head>
+<body>
+
+<p class="definition">
+  <b>赋范代数与 Banach 代数</b>
+  若在赋范线性空间 `A` 上定义了乘法, 使其成为一个<a href="../algebra/6.html">结合代数</a>,
+  且乘法与范数相容: `AA x, y in A`, `||x y|| le ||x|| * ||y||`, 则称 `A` 是<b>赋范代数</b>.
+  特别当 `A` 为复数域上的 Banach 空间时, 称它为 <b>Banach 代数</b>.
+</p>
+
+<p class="corollary">
+  乘法与范数的相容性确保了乘法在范数下是连续的.
+</p>
+
+<p class="proof">
+  设 `x_n to x`, `y_n to y`, 则
+  <span class="formula">
+    `||x_n y_n - x y||`
+    `le ||x_n y_n - x y_n|| + ||x y_n - x y||`
+    `le ||x_n - x|| * ||y_n|| + ||x|| * ||y_n - y||`
+    `to 0`.
+  </span>
+</p>
+
+<p class="corollary">
+  设 `A` 是赋范代数, 若它没有幺元, 则可以通过代数的幺化操作, 使其嵌入到一个含幺代数中.
+  若它有幺元 `e`, 则 `||e|| le ||e|| * ||e||`, 从而 `||e|| ge 1`.
+  也可以调整范数使幺元的范数为 1.
+</p>
+
+<p class="proof">
+  对 `A` 赋以另一个范数
+  <span class="formula">
+    `|a| := sup_(b in A) (||a b||)/(||b||)`,
+  </span>
+  则 `|e| = 1`.
+  由下面的不等式看出两个范数等价:
+  <span class="formula">
+    `||a||//||e|| le |a| le ||a||`.
+  </span>
+</p>
+
+<ol class="example">
+  <li><b>算子代数</b> Banach 空间上全体有界线性算子 `L(X)` 构成一个 Banach 代数, 它不可交换, 幺元为 `"id"` (恒同算子).</li>
+  <li><b>连续函数代数</b> 紧集 `M` 上的连续函数全体 `C(M)` 构成一个 Banach 代数, 它可交换, 幺元为常数函数 `1`.</li>
+  <li><b>卷积代数</b> `L^1(RR)` 以卷积为乘法构成 Banach 代数, 它可交换, 无幺元 (卷积幺元 `delta` 是广义函数).</li>
+</ol>
+
+<script src="../../js/note.js?type=math"></script>
+</body>
+</html>

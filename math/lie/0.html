@@ -43,7 +43,7 @@
     使用欧氏距离 `d(A, B) = |A - B|` 作为该空间的度量.</li>
   <li>开集: 是指若干开球 `N_delta(A) = {B: |A-B| lt delta}` 的并集. 换言之, `O` 是开集当且仅当对任意 `X in O` 存在 `delta_X` 使得 `N_(delta_X)(X) sube O`.</li>
   <li>闭集: `F` 是闭集当且仅当其补集 `F^c` 是开集.</li>
-  <li>`GL_n(CC)` 上的拓扑: 即子空间拓扑 `{O nn GL_n(CC): O 是 CC^(n xx n) 的开集}`.</li>
+  <li>`GL_n(CC)` 上的拓扑: 即子空间拓扑 `{O nn GL_n(CC): O "是" CC^(n xx n) "的开集"}`.</li>
   <li>由于四元数可以用 `2 xx 2` 的复矩阵表示 (见下), 所以把矩阵李群定义为 `GL_n(CC)` 的闭子群已经足够.</li>
 </ol>
 
@@ -172,21 +172,110 @@
   因此 `RR^3` 中绕原点的全体旋转构成一个群, 记为 `SO(3)`.
 </p>
 
-<h2>典型群——旋转群的推广</h2>
+<h2>典型群</h2>
 
-<p>典型群的名字出自 Weyl《The Classical Groups. Their Invariants and Representations》.</p>
+<p>典型群是旋转群的推广. 典型群的名字出自 Weyl《The Classical Groups. Their Invariants and Representations》.</p>
 
-<ol class="example">
-  <b>常见的典型群</b>
-  <li>一般线性群: 由全体可逆的 `n` 阶矩阵构成: `GL_n(CC) = { A in CC^(n xx n) | det A != 0 }`;</li>
-  <li>特殊线性群: 由全体行列式为 1 的 `n` 阶矩阵构成: `SL_n(CC) = { A in CC^(n xx n) | det A = 1 }`;</li>
-  <li>射影一般线性群: 定义为 `GL_n(CC)` 商掉它的中心:
-    `PGL_n(CC) := GL_n(CC) // Z(GL_n(CC)) = GL_n(CC) // {k bb 1: k in CC^xx}`.
+<h3>一般线性群与特殊线性群</h3>
+
+<ol class="definition">
+  <li>一般线性群: 由全体可逆的 `n` 阶矩阵构成: `GL = GL(n, bbb F) = { A in bbb F^(n xx n) | det A != 0 }`;</li>
+  <li>特殊线性群: 由全体行列式为 1 的 `n` 阶矩阵构成: `SL = SL(n, bbb F) = { A in bbb F^(n xx n) | det A = 1 }`;</li>
+</ol>
+
+<p class="corollary">
+  `SL normal GL`, 这是因为相似矩阵的行列式相等.
+  也可以考虑行列式同态 `det: GL to bbb F^xx`, `SL` 是它的核, 因此是正规子群.
+  商群 `GL//SL ~= bbb F^xx` 把 `GL` 中行列式相同的矩阵等同起来.
+</p>
+
+<ol class="corollary">
+  <li>`GL` 的中心是全体非零数量矩阵: `Z(GL) = {k I: k in bbb F^xx} ~= bbb F^xx`.</li>
+  <li>`SL` 是中心是全体行列式为 1 的数量矩阵: `Z(SL) = {omega I: omega^n = 1} ~= C_n(bbb F)`.
+    在代数闭域上 (如 `CC`), 它同构于 `ZZ//nZZ`.
   </li>
-  <li>射影特殊线性群: 定义为 `SL_n(CC)` 商掉它的中心:
-    `PSL_n(CC) := SL_n(CC) // Z(SL_n(CC)) = SL_n(CC) // {omega bb 1: omega^n = 1}`.
-    在复数域上 `PGL_n` 与 `PSL_n` 同构, 其它域上则未必.
+</ol>
+
+<div class="p proof">
+  `GL` 的中心元素必须与 `GL` 的生成元交换, 即与每个可逆初等矩阵都交换.
+  下证与每个初等矩阵都交换的矩阵只能是数量矩阵.
+  任取 `A in Z(GL)`, 设 `F(i, j)` 是交换单位阵的 `i, j` 行得到的初等矩阵 `{:i;j:}[, 1; 1,]`,
+  则由 `A = F A F^-1` 知道 `A_(i i) = A_(j j)`, 即对角元素都相等.
+  又设 `G(i, j)` 是把单位阵的第 `i` 行加到第 `j` 行得到的初等矩阵 `{:i;j:}[1;1, 1]`,
+  则由 `(G A)_(i i) = A_(i i)`, `(A G)_(i i) = A_(i i) + A_(i j)` 知道 `A_(i j) = 0`,
+  即对角线外的元素均为零.
+  <br>
+  再看 `SL` 的中心.
+  显然上述矩阵 `G in SL`, 但 `det(F) = -1` , 可以给 `F` 的第 `i` 行乘上 `-1` 使它变为 `SL` 的元素
+  `F' = {:i;j:}[,-1; 1,]`.
+  类似可以论证 `SL` 的中心也只能含有数量矩阵.
+  <hr>
+  [注] `F', G` 恰是 `SL(2, ZZ)` 的生成元, 参见<a href="../number/9.html">模形式</a>.
+  这里我们只考虑数域上的矩阵群.
+</div>
+
+<ol class="definition">
+  <li>射影一般线性群: 定义为 `GL` 商掉它的中心:
+    `PGL = PGL(n, bbb F) = GL // Z(GL)`,
+    它把 `GL` 中相差非零常数倍的矩阵等同起来.
   </li>
+  <li>射影特殊线性群: 定义为 `SL` 商掉它的中心:
+    `PSL = PSL(n, bbb F) = SL // Z(SL)`,
+    它把 `SL` 中相差常数倍的矩阵等同起来, 这常数只能是 `n` 次单位根.
+  </li>
+</ol>
+
+<p class="corollary">
+  在代数闭域上 `PGL ~= PSL`, 其它域上则未必.
+</p>
+
+<p class="proof">
+  与前类似, 考虑行列式同态:
+  <span class="formula">
+    `det: PGL to bbb F^xx//(bbb F^xx)^n`,<br>
+    `k A mapsto k^n det(A)`.
+  </span>
+  这个同态的核为 `PSL`.
+  故 `PSL` 是 `PGL` 的正规子群, 且 `PGL//PSL ~= bbb F^xx//(bbb F^xx)^n`.
+  <br>
+  如果 `bbb F` 是代数闭域, 如 `CC`, 则每个非零元都有 `n` 次方根, 故 `bbb F^xx = (bbb F^xx)^n`,
+  这推出 `PGL ~= PSL`.
+  如果是其它的域, 如 `RR`, 则 `n = 2` 时 `(RR^xx)^2 = RR^(+)`, `PGL//PSL ~= {+-1}`.
+  此时 `PGL` 只有一半的元素 (行列式为正的那些) 属于 `PSL`.
+</p>
+
+<p class="corollary">
+  `n gt 1` 时 `PGL(n, CC)` 与 `SL(n, CC)` 不同构.
+  这是因为 `PGL(n, CC) ~= PSL(n, CC)`,
+  而 `SL(n, CC)` 到 `PSL(n, CC)` 的投影非平凡.
+</p>
+
+<p class="corollary">
+  `PGL` 的中心平凡.
+</p>
+
+<p class="proof">
+  [deepseek]
+  不妨设维数 `n gt 1`.  任取 `[A] in Z(PGL)`,
+  若 `A` 不是数量矩阵, 则存在向量 `v in bbb F^n` 使得 `v, A v` 线性无关.
+  作可逆线性变换 `B in GL` 使得 `B v = v`, `B(A v) = v + A v`.
+  由 `[A] [B] = [B] [A]` 知 `A B A^-1 B^-1 in Z(GL)` 是数量矩阵, 设为 `k I`.
+  于是 `A B = k B A`,
+  <span class="formula">
+    `A v = A (B v)`
+    `= k B (A v)`
+    `= k(v + A v)`.
+  </span>
+  由于 `v, A v` 线性无关, 上式推出 `k = 0` 且 `k = 1`. 矛盾.
+</p>
+
+<div class="img md" title="来自 [群友@幂零群] 的交换图表">
+  <img src="../img/gl-sl-cd.svg" alt="">
+</div>
+
+<h3>正交群、酉群、辛群</h3>
+
+<ol class="definition">
   <li>正交群 (orthogonal group): 由全体 `n` 阶正交矩阵构成: `O(n) = { A in RR^(n xx n) | A A^T = I }`;
     正交群中的变换保持内积 `x * y = sum x_i y_i` 不变.
   </li>

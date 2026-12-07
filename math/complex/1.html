@@ -13,6 +13,43 @@
 
 <h2>复数</h2>
 
+<p class="definition">
+  我们定义复数是实数的有序对的集合 `CC := {(a, b): a, b in RR}`,
+  并且规定其上的加法与乘法如下:
+  <span class="formula">
+    `(a, b) + (c, d) = (a+c, b+d)`,<br>
+    `(a, b) * (c, d) = (a c - b d, a d + b c)`.
+  </span>
+  可以验证 `CC` 是一个域, 但不是有序域 (不是所有复数之间都能比大小).
+  记虚数单位 `"i" := (0, 1)`,
+  后面我们使用记号 `a + b"i" := (a, b)` (`a, b in RR`) 表示一个复数.
+</p>
+
+<p class="remark">
+  复数的另外两种常见构造: 一是实矩阵 `[a, -b; b, a]`,
+  二是商环 `RR[x]//(x^2+1)`.
+</p>
+
+<p class="definition">
+  设 `z = a + b"i"`, `a, b in RR`.
+  分别称 `a = "Re"(z)`, `b = "Im"(z)` 为 `z` 的<b>实部</b>与<b>虚部</b>.
+  称 `bar z = a - b"i"` 为 `z` 的<b>共轭</b>,
+  `|z| := sqrt(z bar z) = sqrt(a^2+b^2)` 为 `z` 的<b>模</b>.
+  可以验证 `|z w| = |z| * |w|`.
+</p>
+
+<p class="definition">
+  <b>复数的三角表示</b>
+  复数 `z` 可以表示为 `z = r(cos theta + "i" sin theta)`,
+  其中 `r = |z|` 是 `z` 的模, `theta := "arg"(z)` 是 `z` 的<b>幅角</b>, 幅角不是唯一的.
+  若 `w = s(cos varphi + "i" sin varphi)`, 计算知
+  <span class="formula">
+    `z w = r s (cos(theta + varphi) + "i" sin(theta + varphi))`,<br>
+    `z^n = r^n (cos(n theta) + "i" sin(n theta))`.
+  </span>
+  三角表示特别适合计算复数乘法.
+</p>
+
 <p class="example">
 	已知 `|z + 1/z| = 1`, 求 `min|z|`.
 </p>
@@ -76,21 +113,70 @@
     `w = varphi_a(z) = (a - z)/(1 - bar a z)`
   </span>
   将单位圆盘 `B(0, 1)` 映到自身的子集中.
-  上式解得 `z = (a-w)/(1 - bar a w)`, 这说明 `varphi_a` 是自身的反函数.
-  既然可以反解出 `z`, 这说明 `varphi_a` 是单射;
-  另一方面, 对任意 `w in B(0, 1)`, 可以找到原像 `z in B(0, 1)`,
-  说明它是满射. 总之 `varphi_a` 是 `B(0, 1)` 到自身的双射.
-  特别地, `varphi_a(0) = a`, `varphi_a(a) = 0`.
-  又, `varphi_a` 将单位圆周映到单位圆周.<br>
-  下文将提到, `D` 上全纯的双射称为 `D` 上的全纯自同构, 它们的集合记为
-  `"Aut"(D)`.
+  上式解得 `z = (a-w)/(1 - bar a w)`, 这说明 `varphi_a` 是自身的反函数,
+  从而是 `B(0, 1)` 到自身的双射.
+  我们把 `D` 到自身的全纯双射称为 `D` 上的全纯自同构, 记作 `varphi_a in "Aut"(D)`.
+  除此之外 `varphi_a` 还满足 `varphi_a(0) = a`, `varphi_a(a) = 0`.
+  又, `varphi_a` 将单位圆周映到单位圆周.
 </p>
 
 <h2>复平面上的点集拓扑</h2>
 
-<p>域的概念不同于代数学的域.</p>
+<ol class="definition">
+  <b>曲线与曲线长</b>
+  <li>
+    <b>曲线 (或道路)</b>定义为闭区间 `[a, b] sube RR` 上的复值连续函数 `gamma: [a, b] to CC`.
+    当起点 `gamma(a)` 等于终点 `gamma(b)` 时, 称它为<b>闭曲线</b>.
+  </li>
+  <li><b>简单曲线</b> 如果一条曲线不自交, 即 `gamma` 限定在开区间 `(a, b)` 上是单射, 则称它是<b>简单曲线</b>或 <b>Jordan 曲线</b>.
+    简单闭曲线又称为<b>围道</b>.
+  </li>
+  <li><b>曲线长</b>
+    如果一条曲线 `gamma` 的长度可用折线 `P` 逼近, 则称它是<b>可求长</b>的,
+    其长度定义为所有折线长度的上确界 `sup_P |P|`, 其中
+    <span class="formula">
+      `|P| = sum_k |gamma(t_k) - gamma(t_(k-1))|`,<br>
+      `P: a = t_0 lt t_1 lt cdots lt t_n = b`.
+    </span>
+    <ul>
+      <li>最坏的情况, 上确界不存在, 则曲线不可求长, 这种情况常常出现在分形曲线中.</li>
+      <li>
+        最好的情况, 如果 `gamma(t) = x(t) + "i"y(t)` 连续可微 (是指 `gamma'(t)` 处处存在且连续)
+        且 `gamma'(t)` 处处不为零, 则有曲线长公式
+        <span class="formula">
+          `int_a^b |gamma'(t)| dt`
+          `= int_a^b sqrt(x'(t)^2 + y'(t)^2) dt`.
+        </span>
+      </li>
+      <li>最常见的情况, 曲线是分段连续可微的. 此时逐段使用上述公式即可.</li>
+    </ul>
+  </li>
+</ol>
 
-<p>可求长曲线.</p>
+<ol class="definition">
+  <li>
+    我们给出<b>区域</b>的概念:
+    <span class="formula">
+      <span class="box">
+        平面上的区域是指一个非空连通开集.
+      </span>
+    </span>
+    关于连通与道路连通的性质, 可以参考<a href="../topo/2.html">拓扑学笔记</a>.
+    有些教材称区域为域, 这可能与抽象代数中的概念相混淆.
+  </li>
+  <li>关于区域有如下的 <b>Jordan 曲线定理</b>: 平面上的简单闭曲线 `gamma`
+    将平面分为有界和无界的两个区域,
+    分别称为内部与外部. `gamma` 是这两个区域的共同边界.
+    这个定理将在拓扑学笔记中证明.
+  </li>
+  <li>
+    称一个区域是<b>单连通的</b>, 如果区域中任意简单闭曲线的内部仍在区域的内部.
+    否则称它是多连通的.
+    如果一个区域的边界由 `n` 条简单闭曲线组成, 就称它是 `n` 连通的.
+    如果我们允许闭曲线经过无穷远点 (例如把直线也看作简单闭曲线),
+    则单连通的区域一定是 `1` 连通的.
+  </li>
+</ol>
 
 <h2>初等函数</h2>
 
@@ -224,7 +310,7 @@
 <h2>分式线性变换*</h2>
 
 <p class="definition">
-  全体复数 `CC` 连同无穷远点 `oo` 一起组成<b>复球面</b> `CC^**`.
+  全体复数 `CC` 连同无穷远点 `oo` 一起组成<b>复球面</b> `CC_oo = CC uu{oo}`
   [参见 <a href="../geometry/4.html">圆</a>]
 </p>
 
