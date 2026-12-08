@@ -424,6 +424,28 @@ const observer = new IntersectionObserver((arr) => {
 })
 ```
 
+### 元素缩放
+
+- CSS 变换是 translate(x, y) scale(s). 要让屏幕上的某点 p (比如鼠标位置) 在缩放后保持不动, 公式为
+  ```
+  // t: 平移
+  // k: 新旧缩放的比值 s'/s
+  // o: 初始原点坐标
+  tx' = px - ox - k * (px - ox - tx)
+  ```
+  原点会随元素移动. 默认情况下, `transform-origin: center center`,
+  可以用包围盒中心减去当前的变换来找到初始原点:
+  ```
+  rect = div.getBoundingClientRect()
+  ox = rect.left + rect.width / 2 - tx
+  ```
+- 另一种思路是设置 `transform-origin: top left`, 公式简化为:
+  ```
+  tx += (1 - k) * (px - rect.left)
+  ```
+  其中 dx = px - rect.left 是鼠标与当前原点 (不是初始原点!) 的差值.
+  例如 k < 1 时, 要使鼠标位置不变, 当前原点需要向右下移动 (1-k) * dx 的距离
+
 ### form
 
 ```html

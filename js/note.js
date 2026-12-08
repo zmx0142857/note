@@ -528,6 +528,7 @@ function previewImg() {
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: '1',
+        transformOrigin: 'top left',
       })
       document.body.appendChild(img)
       const between = (x, min, max) => {
@@ -535,71 +536,126 @@ function previewImg() {
         if (x > max) return max
         return x
       }
-      const getXY = (e) => {
-        return [
-          e.clientX || e.touches[0].clientX,
-          e.clientY || e.touches[0].clientY,
-          e.touches?.[1]?.clientX,
-          e.touches?.[1]?.clientY,
-        ]
+      // 元素未变换时的中心 (即 transform-origin) 在 client 坐标系中的位置。
+      // 平移会带着元素中心一起移动, 用包围盒中心减去当前平移量即可还原。
+      const getOrigin = () => {
+        const { x, y } = img.transform
+        const rect = img.getBoundingClientRect()
+        return [rect.left - x, rect.top - y]
       }
       const transform = () => {
         const { scale, x, y } = img.transform
         img.style.transform = `translate(${x}px, ${y}px) scale(${scale})`
       }
+      // 以 client 坐标 (px, py) 为中心缩放到 scale, 并调整平移使该点下的图像保持不动
+      const zoomAt = (px, py, scale) => {
+        const { scale: curScale, x, y } = img.transform
+        const nextScale = between(scale, 1, 4)
+        if (nextScale === curScale) return
+        const [cx, cy] = getOrigin()
+        const k = nextScale / curScale
+        img.transform.scale = nextScale
+        img.transform.x = px - cx - (px - cx - x) * k
+        img.transform.y = py - cy - (py - cy - y) * k
+      }
       img.onwheel = (e) => {
         e.stopPropagation()
         e.preventDefault()
-        const { scale } = img.transform
-        if (e.deltaY > 0) {
-          if (scale > 1) img.transform.scale -= .5
-        } else if (e.deltaY < 0) {
-          if (scale < 4) img.transform.scale += .5
+        if (!e.deltaY) return
+        // 以鼠标指针为中心缩放
+        zoomAt(e.clientX, e.clientY, img.transform.scale + (e.deltaY > 0 ? -.5 : .5))
+        transform()
+      }
+
+      const pointsOf = (e) => e.touches
+        ? [...e.touches].map(t => [t.clientX, t.clientY])
+        : [[e.clientX, e.clientY]]
+
+      let gesture = null
+      let moved = false // 是否发生过拖动或缩放, 用于区分单击(关闭)与手势
+      let detach = () => {} // 解绑本次手势挂载的文档事件
+
+      const onPointerMove = (e) => {
+        if (!gesture) return
+        const points = pointsOf(e)
+        if (gesture.mid) {
+          // 双指: 以两指中点为中心缩放, 并让该中点下的图像跟随手指中点移动
+          if (points.length < 2) return
+          const [p1, p2] = points
+          const dist = Math.hypot(p2[0] - p1[0], p2[1] - p1[1])
+          const midX = (p1[0] + p2[0]) / 2
+          const midY = (p1[1] + p2[1]) / 2
+          const nextScale = between(gesture.scale * dist / gesture.dist, 1, 4)
+          const k = nextScale / gesture.scale
+          img.transform.scale = nextScale
+          img.transform.x = midX - gesture.cx - (gesture.mid[0] - gesture.cx - gesture.x) * k
+          img.transform.y = midY - gesture.cy - (gesture.mid[1] - gesture.cy - gesture.y) * k
+        } else {
+          // 单指/鼠标: 平移
+          const [p] = points
+          const dx = p[0] - gesture.point[0]
+          const dy = p[1] - gesture.point[1]
+          img.transform.x = gesture.x + dx
+          img.transform.y = gesture.y + dy
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true
         }
         transform()
       }
-      img.onmousedown = img.ontouchstart = (e) => {
-        e.preventDefault() // prevent scroll on mobile
-        const [startX, startY, startX2, startY2] = getXY(e)
-        const { x, y, scale } = img.transform
-        let dx = 0, dy = 0
-        const onPointerMove = (e) => {
-          const [moveX, moveY, moveX2, moveY2] = getXY(e)
-          if (startX2 !== undefined && startY2 !== undefined && moveX2 !== undefined && moveY2 !== undefined) {
-            // double touch
-            const rat = Math.abs(moveX2 - moveX) > Math.abs(moveY2 - moveY)
-              ? (moveX2 - moveX) / (startX2 - startX)
-              : (moveY2 - moveY) / (startY2 - startY)
-            dx = 5
-            dy = 5
-            img.transform.scale = between(scale * rat, 1, 4)
-            const k = 1 / img.transform.scale
-            img.transform.x = x + (moveX - startX) * k
-            img.transform.y = x + (moveY - startY) * k
-          } else {
-            // single touch
-            dx = moveX - startX
-            dy = moveY - startY
-            img.transform.x = x + dx
-            img.transform.y = y + dy
-          }
-          transform()
+
+      const onPointerUp = (e) => {
+        detach()
+        if (e.touches && e.touches.length) {
+          // 还有手指按在屏幕上, 以剩余手指重新开始手势
+          begin(pointsOf(e), true)
+          return
         }
-        const onPointerUp = (e) => {
-          document.removeEventListener('mousemove', onPointerMove)
-          document.removeEventListener('mouseup', onPointerUp)
-          document.removeEventListener('touchmove', onPointerMove, true)
-          document.removeEventListener('touchend', onPointerUp, true)
-          if (Math.abs(dx) < 5 && Math.abs(dy) < 5) {
-            img.onwheel = null
-            img.onmousedown = null
-            document.body.removeChild(img)
+        const wasMoved = moved
+        gesture = null
+        moved = false
+        if (!wasMoved) {
+          img.onwheel = null
+          img.onmousedown = null
+          img.ontouchstart = null
+          document.body.removeChild(img)
+        }
+      }
+
+      const begin = (points, isContinue) => {
+        detach()
+        if (!isContinue) moved = false
+        const [p1, p2] = points
+        const { x, y, scale } = img.transform
+        const [cx, cy] = getOrigin()
+        if (p2) {
+          // 双指手势: 记录起始中点、两指距离与当前变换
+          gesture = {
+            x, y, scale, cx, cy,
+            mid: [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2],
+            dist: Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) || 1,
           }
+          moved = true // 双指手势不触发单击关闭
+        } else {
+          gesture = { x, y, scale, cx, cy, point: p1 }
         }
         document.addEventListener('mousemove', onPointerMove)
         document.addEventListener('mouseup', onPointerUp)
         document.addEventListener('touchmove', onPointerMove, true)
         document.addEventListener('touchend', onPointerUp, true)
+        document.addEventListener('touchcancel', onPointerUp, true)
+        detach = () => {
+          document.removeEventListener('mousemove', onPointerMove)
+          document.removeEventListener('mouseup', onPointerUp)
+          document.removeEventListener('touchmove', onPointerMove, true)
+          document.removeEventListener('touchend', onPointerUp, true)
+          document.removeEventListener('touchcancel', onPointerUp, true)
+          detach = () => {}
+        }
+      }
+
+      img.onmousedown = img.ontouchstart = (e) => {
+        e.preventDefault() // prevent scroll on mobile
+        // 新增手指时也会触发 touchstart, 直接以当前所有手指重新记录基准
+        begin(pointsOf(e))
       }
     }
   })
