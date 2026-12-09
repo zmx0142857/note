@@ -37,9 +37,9 @@
 <dl class="example">
   设 `X != O/`.
   <dt>平凡拓扑 (trival topology)</dt>
-  <dd>`tau_t := {X, O/}` 是 `X` 上最小的拓扑, 它的开集只有全空间与空集;</dd>
+  <dd>`tau_t := {X, O/}` 是 `X` 上最粗的拓扑, 它的开集只有全空间与空集;</dd>
   <dt>离散拓扑 (discrete topology)</dt>
-  <dd>`tau_s := 2^X` 是 `X` 上最大的拓扑, `X` 的任一子集都是开集;</dd>
+  <dd>`tau_s := 2^X` 是 `X` 上最细的拓扑, `X` 的任一子集都是开集;</dd>
   <dt>余有限拓扑 (cofinite topology)</dt>
   <dd>`tau_f := {A^c: A sube X, |A| lt oo} uu {O/}`, `X` 为无穷集合;</dd>
   <dt>余可数拓扑 (cocountable topology)</dt>
@@ -53,13 +53,15 @@
 </dl>
 
 <p class="definition">
-  设 `tau_1, tau_2` 是 `X` 上的两个拓扑. 称 `tau_2` 比 `tau_1`
-  <b>大</b>或<b>精细</b>, 如果 `tau_1 sube tau_2`.
+  设 `X` 上的两个拓扑满足 `tau_1 sube tau_2`,
+  则称 `tau_2` 比 `tau_1` <b>细</b> (或<b>大</b>),
+  `tau_1` 比 `tau_2` <b>粗</b> (或<b>小</b>).
+  直观上, 细的拓扑就是拥有更多开集的拓扑.
   <br>
-  例如 `(RR, tau_f)` 小于 `(RR, tau_c)` 和 `bbb E`;
-  `bbb E` 小于 `RR_l`, 而 `(RR, tau_c)` 和 `bbb E` 不能比较大小.
+  例如 `(RR, tau_c)` 和 `bbb E` 比 `(RR, tau_f)` 细,
+  `RR_l` 比 `bbb E` 更细; 而 `(RR, tau_c)` 和 `bbb E` 不能比较粗细.
+  平凡拓扑是最粗的拓扑, 离散拓扑是最细的拓扑.
 </p>
-
 
 <h3>闭集</h3>
 
@@ -631,9 +633,13 @@
 			:}` 是开集.
 		</span>
 	</li>
-	一般地, 如果 `X` 是离散拓扑空间, 或 `Y` 是平凡拓扑空间, 则 `f: X to Y`
-	一定是连续的.
 </ol>
+
+<p class="example">
+  如果 `X` 是离散拓扑空间, 或 `Y` 是平凡拓扑空间, 则 `f: X to Y`
+  一定是连续的.
+  这个例子说明定义域上的拓扑太细, 或陪域上的拓扑太粗时, 连续成为平凡的概念了.
+</p>
 
 <p class="theorem" id="the-continuous-composite-map">
 	<b>复合映射的连续性</b>.
@@ -771,15 +777,16 @@
   设 `(X_1, tau_1)`, `(X_2, tau_2)` 是两个拓扑空间,
   集合 `X_1 xx X_2` 上的<b>乘积拓扑</b> `tau` 定义为
   <span class="formula">
-    使得投射 `j_1, j_2` 都连续的最小拓扑.
+    使得投射 `j_1, j_2` 都连续的最粗拓扑.
   </span>
   称 `(X_1 xx X_2, tau)` 为 `(X_1, tau_1)` 和 `(X_2, tau_2)` 的<b>乘积空间</b>,
   简记为 `X_1 xx X_2`.
 </p>
 
 <p class="remark">
-  这个定义比较抽象. 什么是使得投射 `j_1, j_2` 都连续的最小拓扑? 它有什么性质?
-  让我们先考察它的生成元.
+  回忆前面的例子, 定义域上的拓扑太细时, 如离散拓扑下 `f` 一定连续.
+  所以我们希望定义一个尽可能粗的拓扑, 同时让 `j_1, j_2` 连续.
+  这样的拓扑有什么性质?  让我们先考察它的生成元.
 </p>
 
 <p class="definition">
@@ -990,7 +997,7 @@
   <span class="formula">
     `cc B_S := { "有限交" nnn_(lambda in Lambda) f_(lambda)^-1(U_lambda): U_lambda in tau_lambda }`.
   </span>
-  初拓扑是使得所有 `f_lambda` 连续的最小拓扑.
+  初拓扑是使得所有 `f_lambda` 连续的最粗拓扑.
 </p>
 
 <p class="example">
@@ -1096,19 +1103,165 @@
     `x mapsto [x]`,
     `[x]` 表示 `x` 的等价类.
   </span>
-  下面规定 `U` 是 `X//~` 中的开集当且仅当 `pi^-1(U)` 是 `X` 的开集.
+  规定<b>商拓扑</b>如下:
+  <span class="formula">
+    `U` 是 `X//~` 中的开集当且仅当 `pi^-1(U)` 是 `X` 的开集.
+  </span>
+  根据定义, 映射 `pi` 是连续的,
+  并且商拓扑是集合 `X//~` 上使得 `pi` 连续的最细拓扑.
+</p>
+
+<p class="proof">
   借助集合论中的等式
   <span class="formula">
-    `pi^-1(uuu_alpha U_alpha) = uuu_alpha pi^-1 U_alpha`,<br>
-    `pi^-1(nnn_alpha U_alpha) = nnn_alpha pi^-1 U_alpha`,
+    `pi^-1(uuu_alpha U_alpha) = uuu_alpha pi^-1(U_alpha)`,<br>
+    `pi^-1(nnn_alpha U_alpha) = nnn_alpha pi^-1(U_alpha)`,
   </span>
   可以证明 `X//~` 是一个拓扑空间.
-  根据定义, 映射 `pi` 是连续的.
+  <br>
+  又, 如果 `X//~` 上的拓扑 `tau` 使得 `pi` 连续, 则任意 `tau` 中的开集 `U`
+  必须满足 `pi^-1(U)` 是 `X` 的开集, 因此 `U` 是商拓扑中的开集, 这证明了商拓扑比 `tau` 细.
 </p>
 
 <p class="definition">
   <b>商映射</b>
-  🚧
+  设 `X, Y` 是拓扑空间, 如果 `f: X to Y` 是满射, 且满足
+  <span class="formula">
+    `U` 是 `Y` 的开集 `iff f^-1(U)` 是 `X` 的开集,
+    <span class="label">(`ast`)</span>
+  </span>
+  则称 `f` 是一个<b>商映射</b>. 根据定义商映射是连续的,
+  如果一个商映射还是单射, 那么它是同胚.
+</p>
+
+<p class="theorem">
+  <b>商空间与商映射</b>
+  商空间的投影映射 `pi` 就是一个商映射.
+  反过来, 如果 `f` 是商映射, 定义 `X` 上的等价关系 `x ~ y iff f(x) = f(y)`,
+  那么 `X//~` 同胚于 `Y`, 换言之 `Y` 可以看作 `X` 的商空间.
+  商空间与商映射是同一事物的两个方面, 可以类比于群论中的商群和满同态.
+</p>
+
+<ol class="proof">
+  <li>
+    设 `f: X to Y` 是商映射, 等价关系 `x ~ y iff f(x) = f(y)`, `pi: X to X//~` 是投影映射.
+    定义映射 `g` 如下
+    <span class="formula">
+      `g: X//~ to Y`<br>
+      `[x] mapsto f(x)`,
+    </span>
+    于是 `f = g @ pi`, 且定义知 `g` 是双射.
+    <span class="formula">
+      `X overset pi to X//~`<br>
+      `quad f ↘ quad ↓ g`<br>
+      `quad quad Y`
+    </span>
+  </li>
+  <li>
+    下证 `g` 是同胚. 如图, 对任意开集 `U sube Y`,
+    由商映射定义 `f^-1(U) = pi^-1(g^-1(U))` 是 `X` 的开集,
+    再由 `pi` 的定义 `g^-1(U)` 是 `X//~` 的开集. 因此 `g` 连续.
+  </li>
+  <li>
+    对任意开集 `U sube X//~`, 由 `pi` 的定义 `pi^-1(U) = f^-1(g(U))`
+    是 `X` 的开集, 再由商映射定义 `g(U)` 是 `Y` 的开集. 因此 `g^-1` 连续.
+  </li>
+</ol>
+
+<p class="remark">
+  根据集合论的等式 `f^-1(U^c) = f^-1(U)^c`, 商映射定义中的 (`ast`) 式还可以写为:
+  <span class="formula">
+    `U` 是 `Y` 的闭集 `iff f^-1(U)` 是 `X` 的闭集.
+  </span>
+  因此一个连续满映射如果还是开映射或闭映射, 那么它是商映射.
+</p>
+
+<p class="example">
+  乘积空间的投射 `j: X xx Y to X` 是连续满的开映射, 因此是商映射.
+</p>
+
+<p class="proposition">
+  商映射的复合是商映射.
+</p>
+
+<p class="proof">
+  考虑 `X overset f to Y overset g to Z`.
+  只需注意满射的复合是满射, 且
+  <span class="formula">
+    `U` 是 `Z` 的开集
+    `iff g^-1(U)` 是 `Y` 的开集
+    `iff f^-1(g^-1(U))` 是 `X` 的开集.
+  </span>
+</p>
+
+<p class="proposition">
+  <b>商映射的判定</b>
+  若 `f: X to Y` 是连续满映射, 且 `X` 紧, `Y` Hausdorff, 则 `f` 是商映射.
+  (紧与 Hausdorff 的定义见第 2 章)
+</p>
+
+<p class="proof">
+  只需证 `f` 为闭映射.
+  设 `A` 是 `X` 的闭子集, 则 `A` 紧, 它的连续像 `f(A)` 也紧.
+  Hausdorff 空间中的紧集是闭集, 故 `f(A)` 闭.
+</p>
+
+<ol class="example">
+  在最常见的例子中, 我们总是从一张矩形纸出发做各种粘合操作.
+  矩形纸当然是紧的, 且粘合结果是 Hausdorff 的, 因此粘合结果可以看作矩形纸的商空间.
+  又商映射的复合是商映射, 因此可以做多次粘合来得到商空间.
+  <li>同向粘合矩形纸的两组对边, 得到环面 `T^2`.</li>
+  <li>同向粘合矩形纸的一组对边, 反向粘合另一组对边, 得到 Klein 瓶.</li>
+  <li>反向粘合矩形纸的一组对边, 得到 Möbius 带.</li>
+</ol>
+
+<h3>开等价关系*</h3>
+
+<p>[Loring Tu《an introduction to manifolds》]</p>
+
+<p class="remark">
+  在拓扑流形的定义中, 我们要求它是 Hausdorff 和第二可数的.
+  商映射未必保持这两个性质, 但如果对商映射诱导的等价关系作出一些要求,
+  就可以得到一些有用的结论.
+</p>
+
+<p class="definition">
+  称拓扑空间 `X` 上的等价关系 `~` 是开的, 如果投影映射 `pi: X to X//~` 是开映射.
+</p>
+
+<p class="theorem">
+  设投影映射 `pi: X to X//~` 是开映射,
+  则商空间 `X//~` 是 Hausdorff 的, 当且仅当 `~` 的图像 `R = {(x, y): x ~ y} sube X xx X` 闭.
+  特别当 `x ~ y iff x = y` 时, 商空间 `X//~` 是 `X` 自己,
+  此时 `X` 是 Hausdorff 的, 当且仅当对角线 `R = {(x, y): x = y} sube X xx X` 是闭的.
+</p>
+
+<p class="proof">
+  <span class="formula align">
+    `R` 在 `X xx X` 中闭<br>
+    `iff X xx X - R` 在 `X xx X` 中开<br>
+    `iff AA (x, y) in X xx X - R`, 存在 `X` 中的开集 `U, V` 使得 `(x, y) in U xx V sube X xx X - R`<br>
+    `iff AA [x] != [y]`, 存在 `x` 的邻域 `U sube X` 和 `y` 的邻域 `V sube X` 使得 `pi(U) nn pi(V) = O/`.
+  </span>
+  但 `pi` 是开映射, `pi(U)`, `pi(V)` 是 `X//~` 中不相交的开集, 故最后一行等价于 `X//~` 是 Hausdorff 的.
+</p>
+
+<p class="theorem">
+  设投影映射 `pi: X to X//~` 是开映射,
+  `cc B = {B_alpha}` 是 `X` 的拓扑基, 则它的像 `{pi(B_alpha)}` 是 `X//~` 的拓扑基.
+  特别 `X` 第二可数时, `X//~` 也第二可数.
+</p>
+
+<p class="proof">
+  首先由于 `pi` 是开映射, 每个 `pi(B_alpha)` 都是开集.
+  其次对 `X//~` 中的任意开集 `U`, `pi^-1(U)` 是 `X` 的开集, 从而可以写为拓扑基中若干开集的并:
+  <span class="formula">
+    `pi^-1(U) = uuu_alpha B_alpha`.
+  </span>
+  上式两边同时取 `pi` 的像即得
+  <span class="formula">
+    `U = uuu_alpha pi(B_alpha)`.
+  </span>
 </p>
 
 <script src="../../js/note.js?type=math"></script>
