@@ -179,6 +179,11 @@ class HomePageState extends State<HomePage> {
   }
   ```
   [参考链接](https://juejin.cn/post/7472975606948511781)
+- 富文本. SelectableText.rich 使用体验不好:
+  1. 选中后点击页面空白处不能取消选中, 必须要点击 SelectableText.rich 组件本身的空白处.
+  2. 选择文字的操作比较麻烦
+  3. 需要这样禁用滚动: scrollPhysics: const NeverScrollableScrollPhysics()
+  如果不需要能选中, 直接用 Text.rich, 配合长按弹出菜单
 
 ### UI 布局
 

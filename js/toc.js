@@ -14,7 +14,7 @@ var tocData = [
           { "value": "surface", "label": "曲面在线绘制", "date": "2026-04-20" },
           { "value": "knot", "label": "纽结编辑器", "date": "2025-01-07" },
           { "value": "geometry", "label": "几何编辑器", "date": "2025-02-07" },
-          { "value": "complex", "label": "复分析可视化", "date": "2026-06-09" },
+          { "value": "complex", "label": "复分析可视化", "date": "2026-12-10" },
         ]
       },
       {

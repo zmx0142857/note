@@ -4,10 +4,132 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <meta charset="UTF-8">
 <title>复分析可视化</title>
+<link rel="stylesheet" href="../../css/vanilla-ui.css"/>
 <style>
-body{background:#071b3f;color:#fff;margin:0;height:100vh}
-canvas{display:block;width:100%!important;height:100%!important}
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #071b3f;
+    color: #e8f0ff;
+    font-family: -apple-system, "Segoe UI", "Helvetica Neue", sans-serif;
+    --va-fg: #9fc0ff;
+    --va-bg2: rgba(6, 20, 46, .8);
+  }
+  body .va-modal {
+    z-index: 10;
+  }
+
+  #view { position: fixed; inset: 0; z-index: 0; }
+  #view canvas { display: block; width: 100% !important; height: 100% !important; }
+
+  #panel {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    max-width: min(92vw, 560px);
+    border: 1px solid rgba(120, 170, 255, .25);
+    border-radius: 10px;
+    background: rgba(6, 20, 46, .8);
+    backdrop-filter: blur(6px);
+    font-size: 14px;
+  }
+
+  #panel .row { display: flex; align-items: center; gap: 8px }
+  #panel label { color: #9fc0ff; white-space: nowrap; }
+
+  #expr {
+    flex: 1 1 240px;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 1px solid rgba(120, 170, 255, .35);
+    border-radius: 6px;
+    outline: none;
+    background: rgba(0, 0, 0, .35);
+    color: #fff;
+    font: 15px/1.3 ui-monospace, Menlo, Consolas, monospace;
+  }
+  #expr:focus { border-color: #79a6ff; box-shadow: 0 0 0 2px rgba(90, 140, 255, .25); }
+
+  #mode {
+    padding: 6px 9px;
+    border: 1px solid rgba(120, 170, 255, .35);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, .35);
+    color: #dce8ff;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  #mode:hover { border-color: #79a6ff; }
+
+  #help {
+    margin-left: auto;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid rgba(120, 170, 255, .45);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .35);
+    color: #9fc0ff;
+    font: 600 13px/1 ui-monospace, Menlo, Consolas, monospace;
+    cursor: pointer;
+  }
+  #help:hover, #help.active { border-color: #79a6ff; background: rgba(90, 140, 255, .28); color: #fff; }
+
+  #error { color: #ff8b8b; font-size: 12.5px; white-space: pre-wrap; }
+  #error:empty { display: none; }
+
+  #minimap-wrap {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 10;
+    width: 180px;
+    overflow: hidden;
+    border: 1px solid rgba(120, 170, 255, .3);
+    border-radius: 10px;
+    background: rgba(4, 16, 40, .88);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+    user-select: none;
+    touch-action: none;
+  }
+  #minimap { display: block; width: 180px; height: 180px; cursor: move; }
+  #reset {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 3px 8px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: #9fc0ff;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  #reset:hover { color: #dce8ff; }
+  #range {
+    padding: 5px 8px;
+    background: rgba(0, 0, 0, .25);
+    color: #9fc0ff;
+    font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    text-align: center;
+    white-space: pre-line;
+  }
+
+  @media (max-width: 600px) {
+    #panel { top: 8px; left: 8px; right: 8px; max-width: none; padding: 10px; }
+    #minimap-wrap { right: 8px; bottom: 8px; width: 140px; }
+    #minimap { width: 140px; height: 140px; }
+  }
 </style>
+
+<script src="../../code/complex.js"></script>
+
 <script type="importmap">
 {
   "imports": {
@@ -17,110 +139,615 @@ canvas{display:block;width:100%!important;height:100%!important}
 }
 </script>
 </head>
+
 <body>
+<div id="view"></div>
+
+<div id="panel">
+  <div class="row">
+    <label for="expr">f(z) =</label>
+    <input id="expr" value="(2z^2-2)/(z^2+1)" spellcheck="false" autocomplete="off"/>
+  </div>
+  <div class="row">
+    <label for="mode">绘制</label>
+    <select id="mode">
+      <option value="abs">|f(z)|</option>
+      <option value="real">Re f(z)</option>
+      <option value="imag">Im f(z)</option>
+    </select>
+    <button id="help" type="button" title="帮助">?</button>
+  </div>
+  <div id="error"></div>
+</div>
+
+<div id="minimap-wrap" title="拖动调整范围, 滚轮或双指缩放">
+  <button id="reset" type="button" title="重置范围和视角">重置</button>
+  <canvas id="minimap"></canvas>
+  <div id="range"></div>
+</div>
+
 <script type="module">
 import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { $, div, Modal } from '../../js/vanilla-ui.js'
 
-const main = (app) => {
-  const material = new THREE.ShaderMaterial({
-    uniforms: {
-      iTime: { value: 0 },
-      iResolution: { value: new THREE.Vector2() },
-      iTransform: { value: new THREE.Vector3() },
-    },
-    fragmentShader: `
-    uniform float iTime;
-    uniform vec2 iResolution;
-    uniform vec3 iTransform;
+const clamp = (x, min, max) => x < min ? min : x > max ? max : x
 
-    // 网格
-    float grid(in vec2 uv, in float line_width) {
-      vec2 f = fract(uv + vec2(line_width * 0.5));
-      return step(abs(f.x), line_width) + step(abs(f.y), line_width);
-    }
+const MIN_SEG = 101          // 最小网格分段数 (取奇数, 避免采样点正好落在原点等奇点上)
+const MAX_SEG = 201          // 最大网格分段数, 范围较大时用更密的网格采到奇点附近
 
-    // 热力图
-    vec3 heatmap(in float value) {
-      vec3 green = vec3(0., 1., 0.);
-      vec3 yellow = vec3(1., 1., 0.);
-      vec3 red = vec3(1., 0., 0.);
-      vec3 color = vec3(0.);
-      if (value < .5) {
-        color = mix(green, yellow, 2. * value);
-      } else {
-        color = mix(yellow, red, 2. * value - 1.);
+// 采样范围越大, 固定分辨率的网格越容易跳过奇点附近的陡峭部分,
+// 所以让分段数随范围增长, 同时用上限控制开销
+function gridSegments () {
+  let seg = Math.min(MAX_SEG, Math.max(MIN_SEG, Math.ceil(state.view.half * 12)))
+  if (seg % 2 === 0) seg++ // 保持奇数, 避免采样点正好落在中心等奇点上
+  return seg
+}
+const MIN_HALF = 0.005
+const MAX_HALF = 1e6
+const BASE_MAP_HALF = 8
+
+const state = {
+  view: { cx: 0, cy: 0, half: 2.5 }, // 自变量范围: Re, Im 中心与半宽
+  mapHalf: BASE_MAP_HALF,            // 小地图显示范围: [-mapHalf, mapHalf]
+  mode: 'abs',                       // abs | real | imag
+  func: null,                        // (Complex) => Complex
+  mesh: null,
+  grid: null,
+  axes: null,
+  needsFrame: true,
+}
+
+// 场景
+const renderer = new THREE.WebGLRenderer({ antialias: true })
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+renderer.setSize(window.innerWidth, window.innerHeight)
+renderer.outputColorSpace = THREE.SRGBColorSpace
+$('#view').appendChild(renderer.domElement)
+
+const scene = new THREE.Scene()
+scene.background = new THREE.Color('#071b3f')
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.001, 1e6)
+camera.position.set(7, 6, 7)
+
+const controls = new OrbitControls(camera, renderer.domElement)
+controls.enableDamping = true
+controls.dampingFactor = 0.08
+controls.screenSpacePanning = true
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x223355, 1.15))
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.7)
+keyLight.position.set(1, 2, 1)
+scene.add(keyLight)
+const fillLight = new THREE.DirectionalLight(0x8fb2ff, 0.55)
+fillLight.position.set(-1, -0.6, -1)
+scene.add(fillLight)
+
+const material = new THREE.MeshStandardMaterial({
+  vertexColors: true,
+  side: THREE.DoubleSide,
+  roughness: 0.55,
+  metalness: 0.05,
+})
+
+// 曲面
+function sample () {
+  const { cx, cy, half } = state.view
+  const seg = gridSegments()
+  const count = (seg + 1) * (seg + 1)
+  const step = 2 * half / seg
+  const positions = new Float32Array(count * 3)
+  const raw = new Float64Array(count)
+  const mag = new Float64Array(count)
+
+  let k = 0
+  for (let i = 0; i <= seg; i++) {
+    const re = cx - half + i * step
+    for (let j = 0; j <= seg; j++, k++) {
+      const im = cy - half + j * step
+      // THREE 的 z, x 轴分别对应 Re z, Im z
+      positions[k * 3] = im
+      positions[k * 3 + 2] = re
+
+      let value
+      try {
+        const w = state.func(new Complex(re, im))
+        value = state.mode === 'abs' ? w.abs() : state.mode === 'real' ? w.real : w.imag
+      } catch (e) {
+        value = NaN
       }
-      return color;
+      raw[k] = value
+      mag[k] = Number.isFinite(value) ? Math.abs(value) : Infinity
     }
+  }
+  return { positions, raw, mag, count, seg }
+}
 
-    void main() {
-      vec2 uv = (gl_FragCoord.xy - iTransform.xy) / iResolution.yy * vec2(iTransform.z);
+function buildSurface () {
+  const { positions, raw, mag, count, seg } = sample()
 
-      vec3 color = heatmap((sin(uv.x) + 1.) / 2.);
+  const finite = []
+  for (let k = 0; k < count; k++) {
+    if (Number.isFinite(mag[k])) finite.push(mag[k])
+  }
+  finite.sort((a, b) => a - b)
+  const quantile = p => finite.length ? finite[Math.floor((finite.length - 1) * p)] : 1
 
-      color = mix(color, vec3(0.5), grid(uv, 0.02));
-      gl_FragColor = vec4(color, 1.0);
+  // 颜色仍用 95 分位数做参考, 让大部分区域的颜色有区分度
+  let colorRef = quantile(0.95)
+  if (!(colorRef > 0)) colorRef = 1
+
+  // 高度不再用 2.5 倍分位数截断, 否则范围越大奇点被削得越平;
+  // 直接以实际最大值为上限, 奇点才能保持尖锐
+  let maxAbs = finite.length ? Math.min(finite[finite.length - 1], 1e4) : 1
+  if (!(maxAbs > 0)) maxAbs = 1
+
+  // 颜色用对数尺度: |f| 从 0 到很大时仍能同时看清平缓区和奇点
+  const colorScale = Math.log1p
+  const colorRange = colorScale(maxAbs / colorRef) // colorScale(maxAbs / colorRef)
+
+  const colors = new Float32Array(count * 3)
+  const blue = new THREE.Color('#1638ff')
+  const red = new THREE.Color('#ff2020')
+  const color = new THREE.Color()
+
+  for (let k = 0; k < count; k++) {
+    let t = 1
+    if (Number.isFinite(mag[k])) {
+      t = colorRange > 0 ? colorScale(mag[k] / colorRef) / colorRange : 0
     }
-    `
+    t = Math.min(1, Math.max(0, t))
+    // 越大越红, 越小越蓝
+    color.copy(blue).lerp(red, Math.pow(t, 0.85))
+    colors[k * 3] = color.r
+    colors[k * 3 + 1] = color.g
+    colors[k * 3 + 2] = color.b
+
+    let value = raw[k]
+    if (!Number.isFinite(value)) value = state.mode === 'abs' ? maxAbs : 0
+    positions[k * 3 + 1] = state.mode === 'abs'
+      ? Math.min(value, maxAbs)
+      : clamp(value, -maxAbs, maxAbs)
+  }
+
+  const indices = new Uint16Array(seg * seg * 6)
+  let p = 0
+  for (let i = 0; i < seg; i++) {
+    for (let j = 0; j < seg; j++) {
+      const a = i * (seg + 1) + j
+      const b = a + (seg + 1)
+      indices[p++] = a
+      indices[p++] = b
+      indices[p++] = a + 1
+      indices[p++] = b
+      indices[p++] = b + 1
+      indices[p++] = a + 1
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+  geometry.setIndex(new THREE.BufferAttribute(indices, 1))
+  geometry.computeVertexNormals()
+
+  if (state.mesh) {
+    scene.remove(state.mesh)
+    state.mesh.geometry.dispose()
+  }
+  state.mesh = new THREE.Mesh(geometry, material)
+  scene.add(state.mesh)
+}
+
+// 网格与坐标轴
+function disposeObject (obj) {
+  if (!obj) return
+  scene.remove(obj)
+  obj.traverse(o => {
+    o.geometry?.dispose()
+    if (Array.isArray(o.material)) o.material.forEach(m => m.dispose())
+    else o.material?.dispose()
   })
-  const geometry = new THREE.PlaneGeometry(2, 2)
-  const mesh = new THREE.Mesh(geometry, material)
-  app.add(mesh)
-
-  const transform = new THREE.Vector3(0, 0, 10) // x, y, scale
-  app.canvas.onmousemove = (e) => {
-    transform.x = e.clientX
-    transform.y = app.canvas.clientHeight - e.clientY
-  }
-  app.canvas.onwheel = (e) => {
-    const dy = e.deltaY / 100
-    transform.z *= Math.pow(2, dy)
-  }
-  app.update = (time) => {
-    time /= 1000
-    const { iTime, iResolution, iTransform } = material.uniforms
-    iTime.value = time
-    iResolution.value.set(app.canvas.width, app.canvas.height)
-    iTransform.value.copy(transform)
-  }
-  app.animate()
 }
 
-const app = window.app = {
-  scene: new THREE.Scene(),
-  renderer: new THREE.WebGLRenderer({ antialias: true, alpha: true }),
-  get canvas () { return this.renderer.domElement },
-  state: {},
-  init (container = document.body) {
-    window.THREE = THREE
+function buildHelpers () {
+  const { cx, cy, half } = state.view
 
-    const aspect = container.clientWidth / container.clientHeight
-    const camera = this.camera = new THREE.OrthographicCamera(-aspect, aspect, 1, -1, 0.1, 1000)
-    camera.position.set(0, 0, 10)
+  disposeObject(state.grid)
+  state.grid = new THREE.GridHelper(2 * half, 10, 0x7fa4e8, 0x33518a)
+  state.grid.material.transparent = true
+  state.grid.material.opacity = 0.45
+  // GridHelper 位于世界 XZ 平面, 需要平移到当前自变量范围的中心
+  state.grid.position.set(cy, 0, cx)
+  scene.add(state.grid)
 
-    this.renderer.setSize(container.clientWidth, container.clientHeight)
-    this.renderer.autoClearColor = false
-    container.appendChild(this.canvas)
-
-    window.addEventListener('resize', () => {
-      // this.camera.aspect = container.clientWidth / container.clientHeight
-      // this.camera.updateProjectionMatrix()
-      // this.renderer.setSize(container.clientWidth, container.clientHeight)
-    })
-  },
-  animate (t) {
-    requestAnimationFrame(app.animate)
-    app.controls?.update()
-    app.update && app.update(t)
-    app.renderer.render(app.scene, app.camera)
-  },
-  add (...objs) {
-    objs.forEach(obj => obj && this.scene.add(obj))
-  },
+  disposeObject(state.axes)
+  const len = half * 1.1
+  const axes = state.axes = new THREE.Group()
+  const line = (from, to, hex) => {
+    const g = new THREE.BufferGeometry().setFromPoints([from, to])
+    return new THREE.Line(g, new THREE.LineBasicMaterial({ color: hex }))
+  }
+  axes.add(line(new THREE.Vector3(0, 0, 0), new THREE.Vector3(len, 0, 0), 0x59ff9b)) // 虚轴
+  axes.add(line(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, len), 0xff6b6b)) // 实轴
+  axes.add(line(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, len, 0), 0x6ba8ff)) // 纵轴
+  scene.add(axes)
 }
 
-app.init()
-main(app)
+// 根据曲面包围球自动取景
+function frameCamera () {
+  // if (!state.mesh) return
+  // const box = new THREE.Box3().setFromObject(state.mesh)
+  // const sphere = box.getBoundingSphere(new THREE.Sphere())
+  // if (!Number.isFinite(sphere.radius) || sphere.radius <= 0) sphere.radius = 1
+  // const dir = camera.position.clone().sub(controls.target)
+  // if (resetDir || dir.lengthSq() < 1e-12) dir.set(1, 1, 1)
+  // dir.normalize()
+
+  // const dist = (() => {
+  //   const vFov = THREE.MathUtils.degToRad(camera.fov)
+  //   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect)
+  //   return sphere.radius / Math.sin(Math.min(vFov, hFov) / 2) * 1.05
+  // })()
+  // controls.target.copy(sphere.center)
+  // camera.position.copy(sphere.center).add(dir.multiplyScalar(dist))
+  // camera.near = Math.max(dist / 1000, 0.001)
+  // camera.far = dist * 100
+  // controls.minDistance = Math.max(dist * 0.02, 0.0001)
+  // controls.maxDistance = dist * 50
+  camera.position.set(7, 6, 7)
+  controls.target.set(0, 0, 0)
+  camera.updateProjectionMatrix()
+  controls.update()
+}
+
+// 小地图
+const minimap = $('#minimap')
+
+function niceStep (range) {
+  const raw = range / 6
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)))
+  const n = raw / pow
+  return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * pow
+}
+
+function mapToWorld (mx, my) {
+  const w = minimap.clientWidth || 180
+  const h = minimap.clientHeight || 180
+  const half = state.mapHalf
+  return [
+    mx / w * 2 * half - half,
+    (1 - my / h) * 2 * half - half,
+  ]
+}
+
+function drawMinimap () {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const w = minimap.clientWidth || 180
+  const h = minimap.clientHeight || 180
+  if (minimap.width !== Math.round(w * dpr) || minimap.height !== Math.round(h * dpr)) {
+    minimap.width = Math.round(w * dpr)
+    minimap.height = Math.round(h * dpr)
+  }
+  const ctx = minimap.getContext('2d')
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, w, h)
+
+  ctx.fillStyle = 'rgba(6, 20, 46, .9)'
+  ctx.fillRect(0, 0, w, h)
+
+  const half = state.mapHalf
+  const toX = re => (re + half) / (2 * half) * w
+  const toY = im => (1 - (im + half) / (2 * half)) * h
+
+  // 网格
+  const step = niceStep(2 * half)
+  ctx.strokeStyle = 'rgba(120, 160, 230, .22)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  for (let v = -Math.floor(half / step) * step; v <= half + 1e-9; v += step) {
+    const x = toX(v)
+    ctx.moveTo(x, 0)
+    ctx.lineTo(x, h)
+    const y = toY(v)
+    ctx.moveTo(0, y)
+    ctx.lineTo(w, y)
+  }
+  ctx.stroke()
+
+  // 实轴 / 虚轴
+  ctx.strokeStyle = 'rgba(160, 200, 255, .55)'
+  ctx.beginPath()
+  ctx.moveTo(toX(0), 0)
+  ctx.lineTo(toX(0), h)
+  ctx.moveTo(0, toY(0))
+  ctx.lineTo(w, toY(0))
+  ctx.stroke()
+
+  // 当前自变量范围
+  const { cx, cy, half: vh } = state.view
+  let left = toX(cx - vh)
+  let right = toX(cx + vh)
+  let top = toY(cy + vh)
+  let bottom = toY(cy - vh)
+  // 范围很小时仍保证选择框可见
+  if (right - left < 6) {
+    const mid = (left + right) / 2
+    left = mid - 3
+    right = mid + 3
+  }
+  if (bottom - top < 6) {
+    const mid = (top + bottom) / 2
+    top = mid - 3
+    bottom = mid + 3
+  }
+  ctx.fillStyle = 'rgba(90, 150, 255, .22)'
+  ctx.fillRect(left, top, right - left, bottom - top)
+  ctx.strokeStyle = '#8fc2ff'
+  ctx.lineWidth = 1.5
+  ctx.strokeRect(left + .5, top + .5, right - left - 1, bottom - top - 1)
+}
+
+function updateRangeLabel () {
+  const { cx, cy, half } = state.view
+  const fmt = n => {
+    const a = Math.abs(n)
+    if (a === 0) return '0'
+    if (a >= 1e4 || a < 1e-3) return n.toExponential(1)
+    return String(Number(n.toPrecision(4)))
+  }
+  $('#range').textContent =
+    `Re ${fmt(cx - half)} ~ ${fmt(cx + half)}\nIm ${fmt(cy - half)} ~ ${fmt(cy + half)}`
+}
+
+let drag = null
+const pointers = new Map() // pointerId -> [clientX, clientY]
+let pinch = null
+
+function localPoint (e) {
+  const rect = minimap.getBoundingClientRect()
+  return [e.clientX - rect.left, e.clientY - rect.top]
+}
+
+// 让当前选择框完整显示在小地图内, 小地图范围不够时自动扩大
+function fitViewIntoMap () {
+  const view = state.view
+  state.mapHalf = Math.max(
+    BASE_MAP_HALF,
+    view.half * 2.5,
+    (Math.abs(view.cx) + view.half) * 1.15,
+    (Math.abs(view.cy) + view.half) * 1.15,
+  )
+  const maxC = Math.max(0, state.mapHalf - view.half)
+  view.cx = clamp(view.cx, -maxC, maxC)
+  view.cy = clamp(view.cy, -maxC, maxC)
+}
+
+function twoPointerState () {
+  const [a, b] = [...pointers.values()].slice(0, 2)
+  const rect = minimap.getBoundingClientRect()
+  return {
+    mid: [(a[0] + b[0]) / 2 - rect.left, (a[1] + b[1]) / 2 - rect.top],
+    dist: Math.hypot(a[0] - b[0], a[1] - b[1]),
+  }
+}
+
+function startPinch () {
+  const { mid, dist } = twoPointerState()
+  pinch = { prevMid: mid, prevDist: dist }
+}
+
+// 双指缩放: 以两指中点为中心, 同时跟随中点移动
+function pinchMove () {
+  const { mid, dist } = twoPointerState()
+  if (pinch.prevDist > 0 && dist > 0) {
+    const view = state.view
+    const half = clamp(view.half * pinch.prevDist / dist, MIN_HALF, MAX_HALF)
+    const ratio = half / view.half
+    const [prevX, prevY] = mapToWorld(pinch.prevMid[0], pinch.prevMid[1])
+    const [curX, curY] = mapToWorld(mid[0], mid[1])
+    view.cx = curX - (prevX - view.cx) * ratio
+    view.cy = curY - (prevY - view.cy) * ratio
+    view.half = half
+    fitViewIntoMap()
+    requestBuild(false)
+  }
+  pinch.prevMid = mid
+  pinch.prevDist = dist
+}
+
+div.on(minimap, 'pointerdown', e => {
+  e.preventDefault()
+  e.stopPropagation()
+  try { minimap.setPointerCapture(e.pointerId) } catch (err) {}
+  pointers.set(e.pointerId, [e.clientX, e.clientY])
+
+  if (pointers.size > 1) {
+    // 第二根手指按下, 不再拖动, 进入双指手势
+    drag = null
+    startPinch()
+    minimap.style.cursor = 'grabbing'
+    return
+  }
+
+  const [mx, my] = localPoint(e)
+  const [wx, wy] = mapToWorld(mx, my)
+  const { cx, cy, half } = state.view
+  const maxC = Math.max(0, state.mapHalf - half)
+  const inside = Math.abs(wx - cx) <= half && Math.abs(wy - cy) <= half
+  if (!inside) {
+    // 点击选择框外时, 直接把选择框移到点击位置
+    state.view.cx = clamp(wx, -maxC, maxC)
+    state.view.cy = clamp(wy, -maxC, maxC)
+    requestBuild(false)
+  }
+  drag = { mx, my, cx: state.view.cx, cy: state.view.cy }
+  minimap.style.cursor = 'grabbing'
+})
+
+div.on(minimap, 'pointermove', e => {
+  if (!pointers.has(e.pointerId)) return
+  pointers.set(e.pointerId, [e.clientX, e.clientY])
+  e.stopPropagation()
+
+  if (pointers.size > 1) {
+    pinchMove()
+    return
+  }
+
+  if (!drag) return
+  const [mx, my] = localPoint(e)
+  const scale = 2 * state.mapHalf / (minimap.clientWidth || 180)
+  const { half } = state.view
+  const maxC = Math.max(0, state.mapHalf - half)
+  state.view.cx = clamp(drag.cx + (mx - drag.mx) * scale, -maxC, maxC)
+  state.view.cy = clamp(drag.cy - (my - drag.my) * scale, -maxC, maxC)
+  requestBuild(false)
+})
+
+function endPointer (e) {
+  if (!pointers.has(e.pointerId)) return
+  pointers.delete(e.pointerId)
+  try { minimap.releasePointerCapture(e.pointerId) } catch (err) {}
+
+  if (pointers.size > 1) {
+    // 仍有两指以上, 以剩余两指重新记录基准
+    startPinch()
+    return
+  }
+
+  pinch = null
+  if (pointers.size === 1) {
+    // 松开一根手指后, 用剩下的手指继续拖动
+    const [px, py] = [...pointers.values()][0]
+    const rect = minimap.getBoundingClientRect()
+    drag = { mx: px - rect.left, my: py - rect.top, cx: state.view.cx, cy: state.view.cy }
+    minimap.style.cursor = 'grabbing'
+  } else {
+    drag = null
+    minimap.style.cursor = 'move'
+  }
+}
+div.on(minimap, 'pointerup', endPointer)
+div.on(minimap, 'pointercancel', endPointer)
+div.on(minimap, 'lostpointercapture', endPointer)
+
+div.on($('#minimap-wrap'), 'wheel', e => {
+  e.preventDefault()
+  e.stopPropagation()
+  const rect = minimap.getBoundingClientRect()
+  const mx = clamp(e.clientX - rect.left, 0, minimap.clientWidth || 180)
+  const my = clamp(e.clientY - rect.top, 0, minimap.clientHeight || 180)
+  const [wx, wy] = mapToWorld(mx, my)
+  const view = state.view
+  const half = clamp(view.half * Math.exp(-e.deltaY * 0.0012), MIN_HALF, MAX_HALF)
+  const ratio = half / view.half
+  // 保持鼠标所指的世界坐标在小地图上的相对位置不变
+  view.cx = wx - (wx - view.cx) * ratio
+  view.cy = wy - (wy - view.cy) * ratio
+  view.half = half
+  fitViewIntoMap()
+  requestBuild(false)
+}, { passive: false })
+
+// 构建调度
+let buildPending = false
+
+function requestBuild (frame = false) {
+  if (frame) state.needsFrame = true
+  if (buildPending) return
+  buildPending = true
+  requestAnimationFrame(() => {
+    buildPending = false
+    if (!state.func) return
+    buildSurface()
+    buildHelpers()
+    if (state.needsFrame) {
+      frameCamera()
+      state.needsFrame = false
+    }
+    drawMinimap()
+    updateRangeLabel()
+  })
+}
+
+// 表达式输入
+function compileExpression (str) {
+  const expr = str.trim().replace(/^(?:f\s*\(\s*z\s*\)|y)\s*=\s*/i, '')
+  if (!expr) throw new Error('请输入关于 z 的表达式')
+  return Complex.parse(expr)
+}
+
+const exprInput = $('#expr')
+const errorEl = $('#error')
+let inputTimer = 0
+
+function applyExpression () {
+  try {
+    const fn = compileExpression(exprInput.value)
+    state.func = fn
+    errorEl.textContent = ''
+    requestBuild(false)
+  } catch (err) {
+    errorEl.textContent = err.message
+  }
+}
+
+div.on(exprInput, 'input', () => {
+  clearTimeout(inputTimer)
+  inputTimer = setTimeout(applyExpression, 250)
+})
+
+div.on(exprInput, 'keydown', e => {
+  if (e.key !== 'Enter') return
+  clearTimeout(inputTimer)
+  applyExpression()
+})
+
+div.on($('#mode'), 'change', e => {
+  state.mode = e.target.value
+  requestBuild(false)
+})
+
+div.on($('#reset'), 'click', () => {
+  state.view = { cx: 0, cy: 0, half: 2.5 }
+  state.mapHalf = BASE_MAP_HALF
+  requestBuild(true)
+})
+
+div.on($('#help'), 'click', () => {
+  Modal({
+    innerHTML: `支持符号:<br>
+    z, i, pi, e,<br>
+    exp, log/ln, sqrt,<br>
+    sin, cos, tan,<br>
+    sinh, cosh, tanh, gamma, zeta,<br>
+    abs, arg, re, im, conj`,
+  })
+})
+
+div.on(window, 'resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight
+  camera.updateProjectionMatrix()
+  renderer.setSize(window.innerWidth, window.innerHeight)
+  drawMinimap()
+})
+
+// 启动
+function animate () {
+  requestAnimationFrame(animate)
+  controls.update()
+  renderer.render(scene, camera)
+}
+
+applyExpression()
+drawMinimap()
+updateRangeLabel()
+animate()
+
+// 便于在控制台调试
+window.app = { THREE, scene, camera, controls, state, requestBuild, frameCamera }
 </script>
 </body>
 </html>
