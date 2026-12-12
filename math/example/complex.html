@@ -258,6 +258,7 @@ function gridSegments () {
 }
 const MIN_HALF = 0.005
 const MAX_HALF = 1e6
+const MAP_BOX_FRACTION = 0.4 // 选择框固定占小地图的 40%
 
 const state = {
   view: { cx: 0, cy: 0, half: 5 }, // 自变量范围: Re, Im 中心与半宽
@@ -475,7 +476,7 @@ function frameCamera () {
   controls.update()
 }
 
-// ---------------------------------------------------------------- 网格模式
+// 网格模式
 const gridView = $('#grid-view')
 const domainCanvas = $('#domain-canvas')
 const rangeCanvas = $('#range-canvas')
@@ -882,16 +883,6 @@ function niceStep (range) {
   return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * pow
 }
 
-function mapToWorld (mx, my) {
-  const w = minimap.clientWidth || 180
-  const h = minimap.clientHeight || 180
-  const half = state.mapHalf
-  return [
-    mx / w * 2 * half - half,
-    (1 - my / h) * 2 * half - half,
-  ]
-}
-
 function drawMinimap () {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const w = minimap.clientWidth || 180
@@ -908,19 +899,25 @@ function drawMinimap () {
   ctx.fillRect(0, 0, w, h)
 
   const half = state.mapHalf
-  const toX = re => (re + half) / (2 * half) * w
-  const toY = im => (1 - (im + half) / (2 * half)) * h
+  const view = state.view
+  // 小地图视野以定义域中心为中心, 选择框固定在画布中心
+  const x0 = view.cx - half, x1 = view.cx + half
+  const y0 = view.cy - half, y1 = view.cy + half
+  const toX = re => (re - x0) / (2 * half) * w
+  const toY = im => (1 - (im - y0) / (2 * half)) * h
 
   // 网格
   const step = niceStep(2 * half)
   ctx.strokeStyle = 'rgba(120, 160, 230, .22)'
   ctx.lineWidth = 1
   ctx.beginPath()
-  for (let v = -Math.floor(half / step) * step; v <= half + 1e-9; v += step) {
-    const x = toX(v)
+  for (let k = Math.ceil(x0 / step); k <= Math.floor(x1 / step); k++) {
+    const x = toX(k * step)
     ctx.moveTo(x, 0)
     ctx.lineTo(x, h)
-    const y = toY(v)
+  }
+  for (let k = Math.ceil(y0 / step); k <= Math.floor(y1 / step); k++) {
+    const y = toY(k * step)
     ctx.moveTo(0, y)
     ctx.lineTo(w, y)
   }
@@ -929,34 +926,26 @@ function drawMinimap () {
   // 实轴 / 虚轴
   ctx.strokeStyle = 'rgba(160, 200, 255, .55)'
   ctx.beginPath()
-  ctx.moveTo(toX(0), 0)
-  ctx.lineTo(toX(0), h)
-  ctx.moveTo(0, toY(0))
-  ctx.lineTo(w, toY(0))
+  if (x0 <= 0 && 0 <= x1) {
+    ctx.moveTo(toX(0), 0)
+    ctx.lineTo(toX(0), h)
+  }
+  if (y0 <= 0 && 0 <= y1) {
+    ctx.moveTo(0, toY(0))
+    ctx.lineTo(w, toY(0))
+  }
   ctx.stroke()
 
-  // 当前自变量范围
-  const { cx, cy, half: vh } = state.view
-  let left = toX(cx - vh)
-  let right = toX(cx + vh)
-  let top = toY(cy + vh)
-  let bottom = toY(cy - vh)
-  // 范围很小时仍保证选择框可见
-  if (right - left < 6) {
-    const mid = (left + right) / 2
-    left = mid - 3
-    right = mid + 3
-  }
-  if (bottom - top < 6) {
-    const mid = (top + bottom) / 2
-    top = mid - 3
-    bottom = mid + 3
-  }
+  // 选择框固定在小地图中心
+  const boxW = MAP_BOX_FRACTION * w
+  const boxH = MAP_BOX_FRACTION * h
+  const left = (w - boxW) / 2
+  const top = (h - boxH) / 2
   ctx.fillStyle = 'rgba(90, 150, 255, .22)'
-  ctx.fillRect(left, top, right - left, bottom - top)
+  ctx.fillRect(left, top, boxW, boxH)
   ctx.strokeStyle = '#8fc2ff'
   ctx.lineWidth = 1.5
-  ctx.strokeRect(left + .5, top + .5, right - left - 1, bottom - top - 1)
+  ctx.strokeRect(left + .5, top + .5, boxW - 1, boxH - 1)
 }
 
 function updateRangeLabel () {
@@ -980,17 +969,9 @@ function localPoint (e) {
   return [e.clientX - rect.left, e.clientY - rect.top]
 }
 
-// 让选择框在小地图中保持合适的比例, 缩放时小地图范围跟着一起缩放
+// 选择框固定为小地图中心的 40%; 背景网格随定义域平移/缩放
 function fitViewIntoMap () {
-  const view = state.view
-  state.mapHalf = Math.max(
-    view.half * 2.5,
-    (Math.abs(view.cx) + view.half) * 1.15,
-    (Math.abs(view.cy) + view.half) * 1.15,
-  )
-  const maxC = Math.max(0, state.mapHalf - view.half)
-  view.cx = clamp(view.cx, -maxC, maxC)
-  view.cy = clamp(view.cy, -maxC, maxC)
+  state.mapHalf = state.view.half / MAP_BOX_FRACTION
 }
 
 function twoPointerState () {
@@ -998,40 +979,34 @@ function twoPointerState () {
   const rect = minimap.getBoundingClientRect()
   const w = minimap.clientWidth || 180
   const h = minimap.clientHeight || 180
-  const rawX = (a[0] + b[0]) / 2 - rect.left
-  const rawY = (a[1] + b[1]) / 2 - rect.top
   return {
-    mid: [clamp(rawX, 0, w), clamp(rawY, 0, h)],
+    mid: [
+      clamp((a[0] + b[0]) / 2 - rect.left, 0, w),
+      clamp((a[1] + b[1]) / 2 - rect.top, 0, h),
+    ],
     dist: Math.hypot(a[0] - b[0], a[1] - b[1]),
-    // 手指在 minimap-wrap 的标题/范围文字区域时, 中点会落到画布外
-    outside: rawX < 0 || rawX > w || rawY < 0 || rawY > h,
   }
 }
 
 function startPinch () {
-  const { mid, dist, outside } = twoPointerState()
-  pinch = { prevMid: outside ? null : mid, prevDist: dist }
+  const { mid, dist } = twoPointerState()
+  pinch = { prevMid: mid, prevDist: dist }
 }
 
-// 双指缩放: 双指靠近缩小定义域, 远离扩大定义域; 同时跟随两指中点移动
+// 双指缩放
 function pinchMove () {
-  const { mid, dist, outside } = twoPointerState()
+  const { mid, dist } = twoPointerState()
   if (pinch.prevDist > 0 && dist > 0) {
     const view = state.view
-    const half = clamp(view.half * dist / pinch.prevDist, MIN_HALF, MAX_HALF)
-    const ratio = half / view.half
-    // 中点落在画布外时只缩放, 不做平移, 避免选择框被越推越小
-    if (!outside && pinch.prevMid) {
-      const [prevX, prevY] = mapToWorld(pinch.prevMid[0], pinch.prevMid[1])
-      const [curX, curY] = mapToWorld(mid[0], mid[1])
-      view.cx = curX - (prevX - view.cx) * ratio
-      view.cy = curY - (prevY - view.cy) * ratio
-    }
-    view.half = half
+    const scale = 2 * state.mapHalf / (minimap.clientWidth || 180)
+    // 拖动背景: 背景跟着手指走, 定义域中心反向移动
+    view.cx -= (mid[0] - pinch.prevMid[0]) * scale
+    view.cy += (mid[1] - pinch.prevMid[1]) * scale
+    view.half = clamp(view.half * pinch.prevDist / dist, MIN_HALF, MAX_HALF)
     fitViewIntoMap()
     requestBuild(false)
   }
-  pinch.prevMid = outside ? null : mid
+  pinch.prevMid = mid
   pinch.prevDist = dist
 }
 
@@ -1076,10 +1051,9 @@ div.on(minimapWrap, 'pointermove', e => {
     drag.my = my
   }
   const scale = 2 * state.mapHalf / (minimap.clientWidth || 180)
-  const { half } = state.view
-  const maxC = Math.max(0, state.mapHalf - half)
-  state.view.cx = clamp(drag.cx + (mx - drag.mx) * scale, -maxC, maxC)
-  state.view.cy = clamp(drag.cy - (my - drag.my) * scale, -maxC, maxC)
+  // 拖动背景: 背景跟着手指走, 定义域中心反向移动
+  state.view.cx = drag.cx - (mx - drag.mx) * scale
+  state.view.cy = drag.cy + (my - drag.my) * scale
   requestBuild(false)
 })
 
@@ -1113,17 +1087,9 @@ div.on(minimapWrap, 'lostpointercapture', endPointer)
 div.on(minimapWrap, 'wheel', e => {
   e.preventDefault()
   e.stopPropagation()
-  const rect = minimap.getBoundingClientRect()
-  const mx = clamp(e.clientX - rect.left, 0, minimap.clientWidth || 180)
-  const my = clamp(e.clientY - rect.top, 0, minimap.clientHeight || 180)
-  const [wx, wy] = mapToWorld(mx, my)
+  // 选择框固定, 缩放只改变背景网格
   const view = state.view
-  const half = clamp(view.half * Math.exp(-e.deltaY * 0.0012), MIN_HALF, MAX_HALF)
-  const ratio = half / view.half
-  // 保持鼠标所指的世界坐标在小地图上的相对位置不变
-  view.cx = wx - (wx - view.cx) * ratio
-  view.cy = wy - (wy - view.cy) * ratio
-  view.half = half
+  view.half = clamp(view.half * Math.exp(e.deltaY * 0.0012), MIN_HALF, MAX_HALF)
   fitViewIntoMap()
   requestBuild(false)
 }, { passive: false })
