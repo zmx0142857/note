@@ -103,10 +103,8 @@
     有关, 称为 `f` 在 `z_0` 处的<b>伸缩率</b>.
   </li>
   <li>`"Arg"f'(z_0)` 的几何意义.
-    在 `z_0` 的邻域中取一条过 `z_0` 的正则曲线 `gamma(t)`,
-    其中 `gamma(0) = z_0`
-    (正则曲线 `gamma: [a, b] to CC` 是指连续可微, 且导数处处不为零的函数).
-    则
+    在 `z_0` 的邻域中取一条过 `z_0` 的光滑曲线 `gamma(t)`,
+    其中 `gamma(0) = z_0`, 则
     <span class="formula">
       `gamma'(0) = lim_(t to 0) (gamma(t) - gamma(0))/t`
     </span>
@@ -154,14 +152,14 @@
 </p>
 
 <p class="theorem">
-	`f` 在 `z_0` 处实可微的充要条件是
-	<span class="formula">
-		`f(z_0+Delta z)-f(z_0)`
-		`= (del f)/(del z)(z_0) Delta z
-		 + (del f)/(del bar z)(z_0) bar(Delta z) + o(|Delta z|)`,
-		 <span class="label" id="for-real-differentiable"></span>
-	</span>
-	其中 `del/(del z) = 1/2(del/(del x)-"i"del/(del y))`,
+  `f` 在 `z_0` 处实可微的充要条件是
+  <span class="formula">
+    `f(z_0+Delta z)-f(z_0)`
+    `= (del f)/(del z)(z_0) Delta z
+     + (del f)/(del bar z)(z_0) bar(Delta z) + o(|Delta z|)`,
+     <span class="label" id="for-real-differentiable"></span>
+  </span>
+  其中 `del/(del z) = 1/2(del/(del x)-"i"del/(del y))`,
   `del/(del bar z) = 1/2(del/(del x)+"i"del/(del y))`,
   两个微分算子互为共轭.
 </p>
@@ -184,19 +182,19 @@
 		 + (del v)/(del y) (x_0,y_0) Delta y + o(|Delta z|)`.
 	</span>
 	第二式乘以 `"i"`, 再与第一式相加得
-	<span class="formula">
-		`{:,f(z)-f(z_0);
-		=, ((del u)/(del x)(x_0,y_0)+"i"(del v)/(del x)(x_0,y_0))Delta x
-		+ ((del u)/(del y)(x_0,y_0)+"i"(del v)/(del y)(x_0,y_0))Delta y
-		+ o(|Delta z|);
-		=, (del f)/(del x)(x_0,y_0)Delta x
-		+ (del f)/(del y)(x_0,y_0)Delta y + o(|Delta z|);
-		=, 1/2 (del f)/(del x)(x_0,y_0)(Delta z+bar(Delta z))
-		- "i"/2 (del f)/(del y)(x_0,y_0)(Delta z-bar(Delta z))
-		+ o(|Delta z|);
-		=, 1/2(del/(del x)-"i"del/(del y)) f(x_0,y_0) Delta z
-		+ 1/2(del/(del x)+"i"del/(del y)) f(x_0,y_0) bar(Delta z)
-		+ o(|Delta z|).:}`
+	<span class="formula align">
+      `f(z)-f(z_0)`<br>
+      `= ((del u)/(del x)(x_0,y_0)+"i"(del v)/(del x)(x_0,y_0))Delta x
+      + ((del u)/(del y)(x_0,y_0)+"i"(del v)/(del y)(x_0,y_0))Delta y
+      + o(|Delta z|)`<br>
+	  `= (del f)/(del x)(x_0,y_0)Delta x
+      + (del f)/(del y)(x_0,y_0)Delta y + o(|Delta z|)`<br>
+	  `= 1/2 (del f)/(del x)(x_0,y_0)(Delta z+bar(Delta z))
+	  - "i"/2 (del f)/(del y)(x_0,y_0)(Delta z-bar(Delta z))
+      + o(|Delta z|)`<br>
+	  `= 1/2(del/(del x)-"i"del/(del y)) f(x_0,y_0) Delta z
+      + 1/2(del/(del x)+"i"del/(del y)) f(x_0,y_0) bar(Delta z)
+      + o(|Delta z|)`.
 	</span>
 	即得到最终结论.
 </p>
@@ -223,11 +221,10 @@
 	<li>`(del f)/(del bar z) = 1/2((del u)/(del x)-(del v)/(del y))
 		+ "i"/2((del v)/(del x)+(del u)/(del y))`;
 	</li>
-	<li>`(del bar f)/(del z) = bar((del f)/(del bar z))`;
+	<li>`(del bar f)/(del z)` 与 `(del f)/(del bar z)` 共轭,
+      `(del bar f)/(del bar z)` 与 `(del f)/(del z)` 共轭.
 	</li>
-	<li>`(del bar f)/(del bar z) = bar((del f)/(del z))`.
-	</li>
-	其中 3, 4 形式上与商的共轭运算相同.
+	其中 3 形式上与商的共轭运算相同.
 </ol>
 
 <p class="proof">
@@ -254,12 +251,12 @@
 		由<a class="ref" href="#cor-z-operator"></a>,
 		此方程等价于
 		<span class="formula">
-			`{ (del u)/(del x) = (del v)/(del y);
-			   (del u)/(del y) = -(del v)/(del x) :}`
+			`{ del u//del x = del v//del y;
+			   del u//del y = -del v//del x :}`
 			<span class="label" id="for-cauchy-riemann"></span>
 		</span>
 	</li>
-	<li><b>计算复导数</b>
+	<li><b>复导数的计算</b>
 		如果 `f` 在 `z_0` 处可微, 那么
 		<span class="formula">
 			`f'(z_0) = (del f)/(del z)(z_0)`
@@ -323,23 +320,14 @@
 
 <p class="remark">
   `u in C^2(D)` 是指 `u` 在 `D` 上二阶连续可微, 即 `u` 在 `D`
-  上存在直到二阶的各种偏导数, 且各个偏导数连续. 在偏导数连续时, 混合偏导数
+  上存在直到二阶的各种偏导数, 且各个偏导数连续. 由于混合偏导数连续必相等:
   `u_(x y) = u_(y x)`, 这带来很大的便利.
 </p>
 
-<p class="corollary">
-	用算子的运算可以验证: `laplace = 4 del^2/(del z del bar z)`.
-</p>
-
 <p class="definition">
-	若调和函数 `u, v` 满足 Cauchy-Riemann 方程 <a class="ref"
-	href="#for-cauchy-riemann"></a>, 则称 `v` 为 `u`
-	的<b>共轭调和函数</b>. 注意此时不能说 `u` 为 `v` 的共轭调和函数.
-</p>
-
-<p class="corollary">
-  若实函数 `u, v in C^2(D)` 满足 Cauchy-Riemann 方程,
-  无需验证 Laplace 方程成立, 它们就是一对共轭调和函数.
+  若实函数 `u, v in C^2(D)` 满足 Cauchy-Riemann 方程 <a class="ref" href="#for-cauchy-riemann"></a>,
+  可以验证 `u, v` 一定满足 Laplace 方程, 故称 `v` 为 `u` 的<b>共轭调和函数</b>.
+  注意此时不能说 `u` 为 `v` 的共轭调和函数.
 </p>
 
 <p class="proof">
@@ -358,16 +346,17 @@
 </ol>
 
 <ol class="proof">
-  <li>设 `f = u + "i"v in H(D)`,
+  <li>设 `f = u + "i"v in H(D)`, 要证 `u, v in C^2(D)` 且为调和函数.
     由 Cauchy-Riemann 方程,
     <span class="formula">
       `(del f)/(del bar z) = 0`,
-      `quad (del bar f)/(del z) = bar ((del f)/(del bar z)) = 0`.
+      `quad (del bar f)/(del z) = bar(((del f)/(del bar z))) = 0`.
     </span>
     继续求导得
     <span class="formula">
       `(del^2 f)/(del z del bar z) = (del^2 bar f)/(del z del bar z) = 0`.
     </span>
+	但用算子的运算可以验证: `laplace = 4 del^2/(del z del bar z)`.
     这就是说 `laplace f = laplace bar f = 0`.
     而 `u = (f+bar f)/2`, `v = (f-bar f)/(2"i")`,
     故 `u, v in C^2(D)`, 且 `laplace u = laplace v = 0`.
@@ -394,7 +383,7 @@
 <h3>复积分的定义</h3>
 
 <p class="definition">
-	设 `gamma(t)`, `t in [a, b]` 是复平面上一条可求长曲线 (??),
+	设 `gamma(t)`, `t in [a, b]` 是复平面上一条可求长曲线 (可用折线近似的曲线, 见第一章),
 	`f` 在 `gamma` 上有定义, 沿 `gamma` 正方向任取分点
 	<span class="formula">
 		`gamma(a) = z_0, z_1, cdots, z_n = gamma(b)`
@@ -442,8 +431,8 @@
 			`= u dx - v dy + "i"(v dx + u dy)`.
 		</span>
 	</li>
-	<li>进一步若 `gamma` 分段光滑,
-		且 `f` 在 `gamma` 上连续可微 (即, 具有连续的导数),
+	<li>进一步若 `gamma` 分段连续可微且导数处处不为零,
+		且 `f` 在 `gamma` 上连续可微,
 		则可以通过参数方程计算积分:
 		<span class="formula">
 			`int_gamma f(z) dz = int_a^b f(gamma(t)) gamma'(t) dt`.
@@ -468,7 +457,7 @@
 		</span>
 	</li>
 	<li>记 `gamma(t) = x(t) + "i"y(t)`, `dot x = x'(t)`, `dot y = y'(t)`.
-    利用积分换元有
+        利用积分换元有
 		<span class="formula">
 			`int_gamma u dx - v dy`
 			`= int_a^b (u dot x - v dot y) dt`,<br/>
@@ -485,12 +474,12 @@
 </ol>
 
 <p class="theorem">
-	<b>长 (cháng) 大不等式</b>
-	以 `L` 记 `gamma` 的长度, `M` 记 `|f(z)|` 在 `gamma` 的上界, 则
-	<span class="formula">
-		`|int_gamma f(z) dz| le L M`.
-	</span>
-	即积分的模可以用 "长度" `L` 和 "大小" `M` 来估计.
+  <b><ruby>长<rt style="font-size:0.8em;font-weight:normal">cháng</rt></ruby>大不等式</b>
+  以 `L` 记 `gamma` 的长度, `M` 记 `|f(z)|` 在 `gamma` 的上界, 则
+  <span class="formula">
+    `|int_gamma f(z) dz| le L M`.
+  </span>
+  即积分的模可以用 "长度" `L` 和 "大小" `M` 来估计.
 </p>
 
 <p class="proof">
@@ -500,7 +489,16 @@
 		`le M sum_(k=1)^n |Delta z_k|`
 		`le M L`,
 	</span>
-	再令 `lambda to 0` 取极限, 即获证.
+	令 `lambda to 0` 即得证.
+</p>
+
+<p class="remark">
+  复积分对应的是第二类曲线积分,
+  不等式 `|int_gamma f(z) dz| le int_gamma |f(z)| dz` 一般不成立,
+  例如当 `gamma` 是从 `1` 到 `-1` 的线段时,
+  <span class="formula">
+    `|int_1^(-1) (-1) dz| = 2 gt -2 = int_1^-1 |-1| dz`.
+  </span>
 </p>
 
 <ol class="example">
@@ -508,39 +506,57 @@
 	`beta = gamma(b)`, 则
 	<li>`int_gamma dz = beta - alpha`;</li>
 	<li>`int_gamma z dz = 1/2(beta^2-alpha^2)`.</li>
+    注意积分结果与路径无关.
 </ol>
 
+<p class="proof">
+  以 2. 为例,
+  <span class="formula">
+    `int_gamma z dz`
+    `= lim_(lambda to 0) sum_(k=1)^n zeta_k Delta z_k`.
+  </span>
+  由于函数可积,
+  积分值与 `zeta_k` 取法无关. 分别取 `zeta_k = z_k` 和 `zeta_k = z_(k-1)`, 取二者平均值:
+  <span class="formula">
+    `int_gamma z dz`
+    `= lim_(lambda to 0) sum_(k=1)^n (z_k^2 - z_(k-1)^2)//2`
+    `= 1/2(z_n^2-z_0^2)`.
+  </span>
+</p>
+
 <p class="example" id="exp-circ-integral">
-	设 `a in CC`, `gamma` 是以 `a` 为心, `r` 为半径的圆周, `n in ZZ`, 则
-	<span class="formula">
-		`oint_gamma (z-a)^n dz = { 2pi"i", if n = -1; 0, otherwise :}`
-	</span>
-	这个答案与半径 `r` 无关. 今后, `2pi"i"`
-	这个常数将在复积分的各种公式中频繁出现.
+  设 `a in CC`, `gamma` 是以 `a` 为心, `r` 为半径的圆周, `n in ZZ`, 则
+  <span class="formula">
+    `1/(2pi"i") oint_gamma (z-a)^n dz = { 1, if n = -1; 0, otherwise :}`
+  </span>
+  这个答案与半径 `r` 无关. 今后, `2pi"i"`
+  这个常数将在复积分的各种公式中频繁出现.
+  事实上, 上式表明 `1//(z-a)` 在 `a` 处的留数是 `1`, 留数的介绍见下一章.
 </p>
 
 <p class="proof">
   `gamma` 的参数方程为 `z = a + r"e"^("i"t)`, `t in [0, 2pi]`.
-	原式等于
-	<span class="formula">
-		`int_0^(2pi) (r"e"^("i"t))^n "i" r"e"^("i"t) dt`
-		`= "i" int_0^(2pi) (r"e"^("i"t))^(n+1) dt`.
-	</span>
-	上式当 `n = -1` 时等于 `2pi"i"`; `n != -1` 时, 利用 Euler
-	公式化为三角函数在一个周期上的积分, 结果是零.
+  积分等于
+  <span class="formula">
+    `int_0^(2pi) (r"e"^("i"t))^n "i" r"e"^("i"t) dt`
+    `= "i" int_0^(2pi) (r"e"^("i"t))^(n+1) dt`.
+  </span>
+  上式当 `n = -1` 时等于 `2pi"i"`;
+  <br>
+  `n != -1` 时, 利用 Euler 公式化为三角函数在一个周期上的积分, 结果是零.
 </p>
 
 <h3>Cauchy 积分定理</h3>
 
 <p class="definition">
-	若 `f in C(D)`, 且对 `D` 中任意可求长闭曲线 `gamma` 都有 `oint_gamma
-	f(z) dz = 0`, 则称 `f` 在 `D` 上的<b>积分与路径无关</b>.
+  若 `f in C(D)`, 且对 `D` 中任意可求长闭曲线 `gamma` 都有 `oint_gamma
+  f(z) dz = 0`, 则称 `f` 在 `D` 上的<b>积分与路径无关</b>.
   这是因为, 设 `gamma_1`, `gamma_2` 是连接 `z_0`, `z_1` 的两条可求长曲线,
   则
   <span class="formula">
-    `int_(gamma_1) f(z) dz`
-    `= int_(gamma_1) f(z) dz + int_(gamma_2 uu gamma_1^(-)) f(z) dz`
-    `= int_(gamma_2) f(z) dz`.
+    `int_(gamma_1)`
+    `= int_(gamma_1) + int_(gamma_2 uu gamma_1^(-))`
+    `= int_(gamma_2)`.
   </span>
 </p>
 
@@ -578,13 +594,6 @@
 	</li>
 </ol>
 
-<h3>Cauchy 积分公式</h3>
-
-<p>	Cauchy 积分公式是全纯函数的积分表示,
-	由此可以证明全纯函数有任意阶导数等重要性质,
-	说它是单复变函数理论中最重要, 最基本的公式也不为过.
-</p>
-
 <ol class="lemma">
   <b>连续函数的积分可用折线近似</b>
 	设 `f in C(D)`, `gamma` 是 `D` 中的可求长曲线.
@@ -593,6 +602,43 @@
 		有相同的起点和终点;</li>
 	<li>`|int_gamma f(z) dz - int_P f(z) dz| lt epsi`.</li>
 </ol>
+
+<ol class="proof">
+  <li>因为 `del D` 是闭集, `gamma` 是紧集, 且两者不相交, 可推出 `rho := d(gamma, del D) gt 0`.
+    作紧集 `K` 使得 `gamma sube K sube D`, 从而 `f` 在 `K` 上一致连续.
+    于是对 `AA epsi gt 0`, `EE delta gt 0`, 使得
+    <span class="formula">
+      `|f(z_1) - f(z_2)| lt epsi//2L`,
+      `quad AA z_1, z_2 in K`, `|z_1 - z_2| lt delta`,
+    </span>
+    其中 `L` 是 `gamma` 的长度.
+  </li>
+  <li>取 `eta = min{rho, delta}`, 在 `gamma` 上取分点 `z_0, z_1, cdots, z_n`,
+    使得每个小弧段的长度小于 `eta`. 这里 `z_0`, `z_n` 分别是 `gamma` 的起点和终点.
+    下证 `P = z_0 z_1 cdots z_n` 就是所求的折线.
+  </li>
+  <li>首先每个小弧段 `gamma_k = arc(z_(k-1) z_k)` 的长度 `lt eta lt rho`
+    意味着每个小折线段 `P_k = bar(z_(k-1) z_k)` 的长度也小于 `rho`, 从而折线落在 `D`
+    内.
+  </li>
+  <li>其次,
+    <span class="formula align">
+      `|int_(gamma_k) f(z) dz - int_(P_k) f(z) dz|`<br>
+      `le |int_(gamma_k) f(z) dz - f(z_(k-1)) Delta z_k| + |int_(P_k) f(z) dz - f(z_(k-1)) Delta z_k|`<br>
+      `= |int_(gamma_k) (f(z) - f(z_(k-1))) dz| + |int_(P_k) (f(z) - f(z_(k-1))) dz|`<br>
+      `le (2 L_k) epsi/(2L)`,
+    </span>
+    其中 `L_k` 是 `gamma_k` 的长度.
+    求和即得结论.
+  </li>
+</ol>
+
+<h3>Cauchy 积分公式</h3>
+
+<p>	Cauchy 积分公式是全纯函数的积分表示,
+	由此可以证明全纯函数有任意阶导数等重要性质,
+	说它是单复变函数理论中最重要, 最基本的公式也不为过.
+</p>
 
 <p class="theorem">
 	<b>Cauchy 积分公式</b>
@@ -640,8 +686,8 @@
     `1/(2pi"i") oint_gamma ("d"zeta)/(zeta-z) = 1`.
   </span>
   这是<a class="ref" href="#exp-circ-integral"></a> 的自然推广. 进一步,
-  若 `gamma` 不是简单曲线, 设它绕 `z` 点的圈数为 `n`, 则上式积分结果也是
-  `n`, 称为 `gamma` 绕 `z` 点的<b>环绕数</b>.
+  若 `gamma` 不是简单曲线, 设它绕 `z` 点的圈数为 `n`, 则上式的值为 `n`,
+  称为 `gamma` 绕 `z` 点的<b>环绕数</b>.
 </p>
 
 <p class="lemma">
@@ -672,47 +718,37 @@
 </p>
 
 <ol class="proof">
-	<li>先证明 `n = 1` 的情形.
-		任取 `a in CC\\gamma`, 下证
-		<span class="formula">
-			`F'(a) = 1/(2pi"i") int_gamma f(zeta)/(zeta-a)^2 "d"zeta`.
-		</span>
-		记 `rho = d(a, gamma) = inf_(zeta in gamma) |zeta-a| gt 0`,
-		对任意 `zeta in gamma`, `z in B(a, rho/2)`, 记 `eta = (z-a)/(zeta-a)`,
-    有
-		<span class="formula">
-			`|eta| = |(z-a)/(zeta-a)| le 1/2`.
-		</span>
+  <li>先证明 `n = 1` 的情形.
+    任取 `a in CC\\gamma`, 下证
+    <span class="formula">
+      `F'(a) = 1/(2pi"i") int_gamma f(zeta)/(zeta-a)^2 "d"zeta`.
+    </span>
+    记 `rho = d(a, gamma) gt 0`,
+    对任意 `zeta in gamma`, `z in B(a, rho//2)`, 记 `eta = (z-a)/(zeta-a)`,
+    则 `|eta| lt (rho//2)/rho = 1/2`. 由引理
+    <span class="formula">
+      `1/(zeta-z)`
+      `= 1/(zeta-a) sum_(k ge 0) eta^k`
+      `= 1/(zeta-a) (1 + (z-a)/(zeta-a) + O(|z-a|^2))`,
+      `quad z to a`.
+      <span class="label" id="for-nth-derivative-estimation"></span>
+    </span>
+    代入导数定义式,
+    <span class="formula">
+      `(F(z) - F(a))/(z-a)`
+      `= 1/(2pi"i") 1/(z-a) int_gamma f(zeta)(1/(zeta-z)-1/(zeta-a)) "d"zeta`
+      `= 1/(2pi"i") 1/(z-a) int_gamma f(zeta)/(zeta-a)
+      ((z-a)/(zeta-a) + O(|z-a|^2)) "d"zeta`,
+    </span>
     于是
-		<span class="formula">
-			`|sum_(k ge 2) eta^k|`
-			`le |(z-a)/(zeta-a)|^2 sum_(k ge 0) |eta|^k`
-			`le |z-a|^2/rho^2 sum_(k ge 0) 2^-k`
-      `= O(|z-a|^2)`.
-		</span>
-    所以
-		<span class="formula">
-			`1/(zeta-z)`
-			`= 1/(zeta-a) sum_(k ge 0) eta^k`
-			`= 1/(zeta-a) (1 + (z-a)/(zeta-a) + O(|z-a|^2))`.
-			<span class="label" id="for-nth-derivative-estimation"></span>
-		</span>
-		代入导数定义式,
-		<span class="formula">
-			`(F(z) - F(a))/(z-a)`
-			`= 1/(2pi"i") 1/(z-a) int_gamma f(zeta)(1/(zeta-z)-1/(zeta-a)) "d"zeta`
-			`= 1/(2pi"i") 1/(z-a) int_gamma f(zeta)/(zeta-a)
-			((z-a)/(zeta-a) + O(|z-a|^2)) "d"zeta`,
-		</span>
-		于是
-		<span class="formula">
-			`|(F(z) - F(a))/(z-a) - 1/(2pi"i") int_gamma
-			(f(zeta))/(zeta-a)^2 "d"zeta|`
-			`= O(|z-a|) |1/(2pi"i")int_gamma (f(zeta))/(zeta-a) "d"zeta|`
-			`= O(|z-a|) |F(a)|`.
-		</span>
-		上式令 `z to a` 即得结论.
-	</li>
+    <span class="formula">
+      `|(F(z) - F(a))/(z-a) - 1/(2pi"i") int_gamma
+      (f(zeta))/(zeta-a)^2 "d"zeta|`
+      `= O(|z-a|) |1/(2pi"i") int_gamma (f(zeta))/(zeta-a) "d"zeta|`
+      `= O(|z-a|) |F(a)|`.
+    </span>
+    上式令 `z to a` 即得结论.
+  </li>
 	<li>假设结论对正整数 `n-1` 已经成立, 现考虑 `n` 的情形.
 		<a class="ref" href="#for-nth-derivative-estimation"></a>
 		式两边取 `n` 次方得
@@ -789,13 +825,20 @@
     </span>
     上式令 `rho to r` 即得结论.
   </li>
-  <li>对任意 `a in K`, 在圆盘 `B(a, r) sube G` 上应用 Cauchy 不等式,
+  <li>对任意 `a in K`, 在圆盘 `B(a, r) sube G` 上应用 1. 的结论,
     <span class="formula">
       `|f^((n))(a)| le (n!)/r^n sup_(z in B(a, r)) |f(z)|`
       `le (n!)/r^n sup_(z in G) |f(z)|`.
     </span>
   </li>
 </ol>
+
+<p class="remark">
+  一般来说, 求导使得一个实函数性质变差: 导数的阶越高, 振荡幅度就越大.
+  所以一般我们只能用导数来控制函数 (<a href="../functional/5.html#lem-poincare-ineq">Poincaré 不等式</a>).
+  但在全纯函数这里, 任意阶导数都能被函数的模控制, 这是难能可贵的.
+  下面的 Liouville 定理再次显示了全纯是一个很强的条件:
+</p>
 
 <p class="theorem">
 	<b>Liouville 定理</b>
@@ -823,66 +866,69 @@
 </p>
 
 <p class="proof">
-	若 `P(z)` 在 `CC` 中无零点, 则 `1/(P(z))` 是整函数.
-	而由 `lim_(z to oo) P(z) = oo` 知 `1/(P(z))` 有界.
-	由 Liouville 定理, `1/(P(z))` 是常数, 矛盾.
+	若 `P(z)` 在 `CC` 中无零点, 则 `1//P(z)` 是整函数.
+	而由 `lim_(z to oo) P(z) = oo` 知 `1//P(z)` 有界.
+	由 Liouville 定理, `1//P(z)` 是常数, 矛盾.
 </p>
 
 <h3>原函数</h3>
 
 <p class="definition">
-	设 `f` 是区域 `D` 上的函数, 若存在 `F in H(D)`, 使得
-	<span class="formula">
-		`F'(z) = f(z)`, `quad AA z in D`,
-	</span>
-	则称 `F` 是 `f` 的一个原函数.
+  设 `f` 是区域 `D` 上的函数, 若存在 `F in H(D)`, 使得
+  <span class="formula">
+    `F'(z) = f(z)`, `quad AA z in D`,
+  </span>
+  则称 `F` 是 `f` 的一个原函数.
+  如果原函数存在, 则由全纯函数的导数也全纯, 可知
+  `f` 实际上也是全纯函数.
 </p>
 
-<p class="theorem">
-	<b>原函数的存在性</b>
-	设 `f in C(D)`, 且在 `D` 上的积分与路径无关, 则任取 `z_0 in D`,
-	由变上限积分确定的函数
-	<span class="formula">
-		`F(z) = int_(z_0)^z f(zeta) "d"zeta`
-	</span>
-	就是 `f` 的一个原函数.
-	由 Cauchy 积分定理知道, 单连通区域上的全纯函数都有原函数.
-</p>
-
-<p class="proof">
-	由 `f` 在 `D` 上的积分与路径无关知 `F` 是单值函数. 任取 `a in D`, 下证
-	`F'(a) = f(a)`.
-	`AA epsi gt 0`, 因为 `f` 在 `a` 点连续, 存在 `delta gt 0`,
-	当 `|zeta-a| lt delta` 时, 有 `|f(zeta) - f(a)| lt epsi`.
-	取 `z in B(a, delta)`, 在 `a` 到 `z` 的线段上积分, 有
-	<span class="formula">
-		`|(F(z) - F(a))/(z-a) - f(a)|`
-		`= |1/(z-a) int_a^z f(zeta) "d"zeta - 1/(z-a) int_a^z f(a) "d"zeta|`
-		`= 1/|z-a| |int_a^z (f(zeta) - f(a)) "d"zeta|`
-		`le epsi`.
-	</span>
-	于是 `F'(a) = f(a)`.
-</p>
-
-<p class="corollary">
-	<b>原函数的唯一性</b>
+<ol class="theorem">
+  <b>原函数的存在唯一性</b>
+  <li>
+    存在性:
+    设 `f in C(D)`, 且在 `D` 上的积分与路径无关, 则任取 `z_0 in D`,
+    由变上限积分确定的函数
+    <span class="formula">
+      `F(z) = int_(z_0)^z f(zeta) "d"zeta`
+    </span>
+    就是 `f` 的一个原函数.
+    由 Cauchy 积分定理知道, 单连通区域上的全纯函数都有原函数.
+  </li>
+  <li>
+    唯一性:
 	由<a class="ref" href="#cor-constant"></a> 立即得知, `f`
 	的原函数若存在则必有无穷多个, 且不同的原函数之间相差一个常数.<br/>
-	特别当 `f` 是单连通区域上的全纯函数时, 有 <b>Newton-Leibniz 公式</b>
+  </li>
+  <li>
+	设 `F` 是 `f` 的原函数, 则有 <b>Newton-Leibniz 公式</b>
 	<span class="formula">
 		`int_a^b f(zeta) "d"zeta = F(b) - F(a)`,
 	</span>
 	其中 `F` 是 `f` 的任一原函数.
-</p>
-
-<p class="theorem">
-	<b>Morera 定理</b> (Cauchy 积分定理的逆定理)
-	设 `f in C(D)`, 且 `f` 在 `D` 上的积分与路径无关, 则 `f in H(D)`.
-</p>
+  </li>
+</ol>
 
 <p class="proof">
-	由条件知道 `f` 在 `D` 上存在原函数 `F`. 由定义 `F in H(D)`, 于是
-	`f` 作为 `F` 的导数也是全纯函数.
+  只证 1.
+  由 `f` 在 `D` 上的积分与路径无关知 `F` 是单值函数. 任取 `a in D`, 下证
+  `F'(a) = f(a)`.
+  `AA epsi gt 0`, 因为 `f` 在 `a` 点连续, 存在 `delta gt 0`,
+  当 `|zeta-a| lt delta` 时, 有 `|f(zeta) - f(a)| lt epsi`.
+  取 `z in B(a, delta)`, 在 `a` 到 `z` 的线段上积分, 有
+  <span class="formula">
+      `|(F(z) - F(a))/(z-a) - f(a)|`
+      `= |1/(z-a) int_a^z f(zeta) "d"zeta - 1/(z-a) int_a^z f(a) "d"zeta|`
+      `= 1/|z-a| |int_a^z (f(zeta) - f(a)) "d"zeta|`
+      `le epsi`.
+  </span>
+  于是 `F'(a) = f(a)`.
+</p>
+
+<p class="corollary">
+  <b>Morera 定理</b> (Cauchy 积分定理的逆定理)
+  设 `f in C(D)`, 且在 `D` 上的积分与路径无关, 则 `f` 有原函数 `F in H(D)`,
+  进而 `f = F' in H(D)`.
 </p>
 
 <script src="../../js/note.js?type=math"></script>

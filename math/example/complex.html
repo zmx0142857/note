@@ -37,6 +37,7 @@
     border-radius: 10px;
     background: rgba(6, 20, 46, .8);
     backdrop-filter: blur(6px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
     font-size: 14px;
   }
 
@@ -54,7 +55,6 @@
     color: #fff;
     font: 15px/1.3 ui-monospace, Menlo, Consolas, monospace;
   }
-  #expr:focus { border-color: #79a6ff; box-shadow: 0 0 0 2px rgba(90, 140, 255, .25); }
 
   #mode {
     padding: 6px 9px;
@@ -64,10 +64,12 @@
     color: #dce8ff;
     font-size: 14px;
     cursor: pointer;
+    outline: none;
   }
-  #mode:hover { border-color: #79a6ff; }
+  #expr:focus,
+  #mode:focus { border-color: #79a6ff; box-shadow: 0 0 0 2px rgba(90, 140, 255, .25); }
 
-  #help {
+  .help {
     margin-left: auto;
     width: 22px;
     height: 22px;
@@ -79,10 +81,59 @@
     font: 600 13px/1 ui-monospace, Menlo, Consolas, monospace;
     cursor: pointer;
   }
-  #help:hover, #help.active { border-color: #79a6ff; background: rgba(90, 140, 255, .28); color: #fff; }
+  .help:hover, .help.active { border-color: #79a6ff; background: rgba(90, 140, 255, .28); color: #fff; }
 
   #error { color: #ff8b8b; font-size: 12.5px; white-space: pre-wrap; }
   #error:empty { display: none; }
+
+  /* 网格模式: 左侧定义域, 右侧值域 */
+  #grid-view {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 100px;
+    z-index: 1;
+    display: flex;
+    gap: 10px;
+    padding: 0 12px 12px;
+  }
+  #grid-view[hidden] { display: none; }
+  .grid-pane {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(120, 170, 255, .22);
+    border-radius: 9px;
+    background: rgba(4, 16, 40, .55);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+  }
+  .grid-title {
+    display: flex;
+    padding: 5px 9px;
+    border-bottom: 1px solid rgba(120, 170, 255, .16);
+    color: #9fc0ff;
+    font-size: 12px;
+    letter-spacing: .05em;
+    white-space: nowrap;
+  }
+  .grid-title b { color: #dce8ff; font-weight: 600; }
+  .grid-pane canvas {
+    flex: 1 1 auto;
+    display: block;
+    width: 100%;
+    min-height: 0;
+    touch-action: none;
+    border-radius: 0 0 9px 9px;
+  }
+  .grid-pane canvas:focus { outline: none; }
+  .grid-pane:focus-within {
+    border: 1px solid #79a6ff;
+    box-shadow: 0 0 0 2px rgba(90, 140, 255, .25);
+  }
+  #domain-canvas { cursor: pointer; }
 
   #minimap-wrap {
     position: fixed;
@@ -97,6 +148,7 @@
     box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
     user-select: none;
     touch-action: none;
+    cursor: move;
   }
   #minimap { display: block; width: 180px; height: 180px; cursor: move; }
   #reset {
@@ -118,13 +170,22 @@
     color: #9fc0ff;
     font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace;
     text-align: center;
-    white-space: pre-line;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
+  /* 移动端 */
   @media (max-width: 600px) {
     #panel { top: 8px; left: 8px; right: 8px; max-width: none; padding: 10px; }
     #minimap-wrap { right: 8px; bottom: 8px; width: 140px; }
     #minimap { width: 140px; height: 140px; }
+    #grid-view {
+      padding: 0 8px 8px;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 200px;
+    }
   }
 </style>
 
@@ -143,6 +204,17 @@
 <body>
 <div id="view"></div>
 
+<div id="grid-view" hidden>
+  <section class="grid-pane">
+    <div class="grid-title"><span>定义域 <b>z</b></span><button class="help" id="help-domain" type="button" title="帮助">?</button></div>
+    <canvas id="domain-canvas" tabindex="0"></canvas>
+  </section>
+  <section class="grid-pane">
+    <div class="grid-title"><span>值域 <b>w = f(z)</b></span></div>
+    <canvas id="range-canvas"></canvas>
+  </section>
+</div>
+
 <div id="panel">
   <div class="row">
     <label for="expr">f(z) =</label>
@@ -154,8 +226,9 @@
       <option value="abs">|f(z)|</option>
       <option value="real">Re f(z)</option>
       <option value="imag">Im f(z)</option>
+      <option value="grid">网格</option>
     </select>
-    <button id="help" type="button" title="帮助">?</button>
+    <button class="help" id="help" type="button" title="帮助">?</button>
   </div>
   <div id="error"></div>
 </div>
@@ -185,13 +258,13 @@ function gridSegments () {
 }
 const MIN_HALF = 0.005
 const MAX_HALF = 1e6
-const BASE_MAP_HALF = 8
 
 const state = {
-  view: { cx: 0, cy: 0, half: 2.5 }, // 自变量范围: Re, Im 中心与半宽
-  mapHalf: BASE_MAP_HALF,            // 小地图显示范围: [-mapHalf, mapHalf]
-  mode: 'abs',                       // abs | real | imag
+  view: { cx: 0, cy: 0, half: 5 }, // 自变量范围: Re, Im 中心与半宽
+  mapHalf: 0,                        // 小地图显示范围: [-mapHalf, mapHalf], 启动时由 fitViewIntoMap 计算
+  mode: 'abs',                       // abs | real | imag | grid
   func: null,                        // (Complex) => Complex
+  point: { re: 0, im: 0 },          // 定义域中可拖动的点
   mesh: null,
   grid: null,
   axes: null,
@@ -402,8 +475,405 @@ function frameCamera () {
   controls.update()
 }
 
+// ---------------------------------------------------------------- 网格模式
+const gridView = $('#grid-view')
+const domainCanvas = $('#domain-canvas')
+const rangeCanvas = $('#range-canvas')
+
+let gridCache = null
+let domainTransform = null
+let gridDrag = false
+let gridDrawPending = false
+
+// 网格模式只占据顶部面板以下的空间
+function syncGridLayout () {
+  if (state.mode !== 'grid') return
+  const rect = $('#panel').getBoundingClientRect()
+  gridView.style.top = `${Math.max(0, Math.round(rect.bottom + 8))}px`
+}
+
+// 以 1 为基准间距 ([-5,5]² 内是整数网格);
+// 定义域放大/缩小时, 网格线在屏幕上的疏密随之变化
+function gridStepFor (half) {
+  const span = 2 * half
+  let p = 1
+  while (span / p > 40) p *= 10
+  while (span / p < 2) p /= 10
+  for (const m of [1, 2, 5, 10]) {
+    if (span / (m * p) <= 20) return m * p
+  }
+  return 10 * p
+}
+
+function prepareGridCanvas (canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const w = canvas.clientWidth
+  const h = canvas.clientHeight
+  if (!w || !h) return null
+  const W = Math.round(w * dpr)
+  const H = Math.round(h * dpr)
+  if (canvas.width !== W || canvas.height !== H) {
+    canvas.width = W
+    canvas.height = H
+  }
+  const ctx = canvas.getContext('2d')
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, w, h)
+  return { ctx, w, h }
+}
+
+// 保证 x/y 使用相同的缩放比例, 避免图形被拉伸
+function fitTransform (w, h, x0, x1, y0, y1, pad = 16) {
+  let bw = x1 - x0
+  let bh = y1 - y0
+  if (!(bw > 1e-12)) bw = 1
+  if (!(bh > 1e-12)) bh = 1
+  const scale = Math.min((w - 2 * pad) / bw, (h - 2 * pad) / bh)
+  const mx = (x0 + x1) / 2
+  const my = (y0 + y1) / 2
+  return {
+    scale,
+    toX: x => w / 2 + (x - mx) * scale,
+    toY: y => h / 2 - (y - my) * scale,
+    fromX: px => mx + (px - w / 2) / scale,
+    fromY: py => my - (py - h / 2) / scale,
+  }
+}
+
+const GRID_LINE_SAMPLES = 140
+
+// 缓存当前定义域下的网格及其映射, 拖动绿点时不需要重建
+function buildGridCache () {
+  const { cx, cy, half } = state.view
+  const step = gridStepFor(half)
+  const x0 = cx - half, x1 = cx + half
+  const y0 = cy - half, y1 = cy + half
+  const vertical = []   // Re = const
+  const horizontal = [] // Im = const
+  const finite = []
+
+  const sampleLine = (fixed, a0, a1, isVertical) => {
+    const pts = new Array(GRID_LINE_SAMPLES + 1)
+    for (let i = 0; i <= GRID_LINE_SAMPLES; i++) {
+      const t = a0 + (a1 - a0) * i / GRID_LINE_SAMPLES
+      let w = null
+      try {
+        w = state.func(isVertical ? new Complex(fixed, t) : new Complex(t, fixed))
+      } catch (e) {}
+      if (w && Number.isFinite(w.real) && Number.isFinite(w.imag)) {
+        pts[i] = [w.real, w.imag]
+        finite.push(pts[i])
+      } else {
+        pts[i] = null
+      }
+    }
+    return pts
+  }
+
+  for (let k = Math.ceil(x0 / step); k <= Math.floor(x1 / step); k++) {
+    vertical.push(sampleLine(k * step, y0, y1, true))
+  }
+  for (let k = Math.ceil(y0 / step); k <= Math.floor(y1 / step); k++) {
+    horizontal.push(sampleLine(k * step, x0, x1, false))
+  }
+
+  // 用 2% ~ 98% 分位数确定值域视野, 忽略奇点附近的极端值
+  let bx0 = -1, bx1 = 1, by0 = -1, by1 = 1
+  if (finite.length) {
+    const xs = finite.map(p => p[0]).sort((a, b) => a - b)
+    const ys = finite.map(p => p[1]).sort((a, b) => a - b)
+    const q = (arr, p) => arr[Math.min(arr.length - 1, Math.max(0, Math.floor((arr.length - 1) * p)))]
+    bx0 = q(xs, 0.02)
+    bx1 = q(xs, 0.98)
+    by0 = q(ys, 0.02)
+    by1 = q(ys, 0.98)
+
+    const base = Math.max(bx1 - bx0, by1 - by0, 1e-6)
+    if (!(bx1 - bx0 > base * 0.02)) {
+      const c = (bx0 + bx1) / 2 || 0
+      bx0 = c - base * 0.02
+      bx1 = c + base * 0.02
+    }
+    if (!(by1 - by0 > base * 0.02)) {
+      const c = (by0 + by1) / 2 || 0
+      by0 = c - base * 0.02
+      by1 = c + base * 0.02
+    }
+
+    const padX = (bx1 - bx0) * 0.08
+    const padY = (by1 - by0) * 0.08
+    bx0 -= padX
+    bx1 += padX
+    by0 -= padY
+    by1 += padY
+  }
+
+  gridCache = {
+    func: state.func,
+    cx, cy, half, step,
+    vertical, horizontal,
+    bounds: { x0: bx0, x1: bx1, y0: by0, y1: by1 },
+  }
+}
+
+function formatTick (v) {
+  const a = Math.abs(v)
+  if (a === 0) return '0'
+  if (a >= 1e4 || a < 1e-3) return v.toExponential(0)
+  return String(Number(v.toPrecision(3)))
+}
+
+function drawGridDot (ctx, x, y, fill) {
+  ctx.beginPath()
+  ctx.arc(x, y, 5.5, 0, Math.PI * 2)
+  ctx.fillStyle = fill
+  ctx.fill()
+  ctx.lineWidth = 2
+  ctx.strokeStyle = '#fff'
+  ctx.stroke()
+}
+
+function drawDomainTicks (ctx, t, step, x0, x1, y0, y1, w, h) {
+  ctx.fillStyle = 'rgba(160, 195, 245, .75)'
+  ctx.font = '11px ui-monospace, Menlo, Consolas, monospace'
+  const spacing = step * t.scale
+  const bottom = t.toY(y0)
+  const left = t.toX(x0)
+
+  if (spacing >= 36) {
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'top'
+    for (let k = Math.ceil(x0 / step); k <= Math.floor(x1 / step); k++) {
+      const v = k * step
+      if (Math.abs(v) < step * 1e-6) continue
+      ctx.fillText(formatTick(v), t.toX(v), Math.min(h - 14, bottom + 4))
+    }
+  }
+  if (spacing >= 28 && left >= 30) {
+    ctx.textAlign = 'right'
+    ctx.textBaseline = 'middle'
+    for (let k = Math.ceil(y0 / step); k <= Math.floor(y1 / step); k++) {
+      const v = k * step
+      if (Math.abs(v) < step * 1e-6) continue
+      ctx.fillText(formatTick(v), left - 5, t.toY(v))
+    }
+  }
+}
+
+function drawDomainPanel () {
+  const view = prepareGridCanvas(domainCanvas)
+  if (!view) return
+  const { ctx, w, h } = view
+  const { cx, cy, half } = state.view
+  const x0 = cx - half, x1 = cx + half
+  const y0 = cy - half, y1 = cy + half
+  const t = fitTransform(w, h, x0, x1, y0, y1)
+  domainTransform = t
+
+  ctx.fillStyle = 'rgba(6, 20, 46, .55)'
+  ctx.fillRect(0, 0, w, h)
+
+  const step = gridStepFor(half)
+
+  // 竖线: Re = const
+  ctx.strokeStyle = 'rgba(100, 165, 255, .55)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  for (let k = Math.ceil(x0 / step); k <= Math.floor(x1 / step); k++) {
+    const x = t.toX(k * step)
+    ctx.moveTo(x, t.toY(y0))
+    ctx.lineTo(x, t.toY(y1))
+  }
+  ctx.stroke()
+
+  // 横线: Im = const
+  ctx.strokeStyle = 'rgba(100, 235, 185, .48)'
+  ctx.beginPath()
+  for (let k = Math.ceil(y0 / step); k <= Math.floor(y1 / step); k++) {
+    const y = t.toY(k * step)
+    ctx.moveTo(t.toX(x0), y)
+    ctx.lineTo(t.toX(x1), y)
+  }
+  ctx.stroke()
+
+  // 实轴 / 虚轴
+  ctx.strokeStyle = 'rgba(210, 225, 255, .6)'
+  ctx.lineWidth = 1.25
+  ctx.beginPath()
+  if (x0 <= 0 && 0 <= x1) {
+    ctx.moveTo(t.toX(0), t.toY(y0))
+    ctx.lineTo(t.toX(0), t.toY(y1))
+  }
+  if (y0 <= 0 && 0 <= y1) {
+    ctx.moveTo(t.toX(x0), t.toY(0))
+    ctx.lineTo(t.toX(x1), t.toY(0))
+  }
+  ctx.stroke()
+
+  drawDomainTicks(ctx, t, step, x0, x1, y0, y1, w, h)
+
+  // 定义域中的绿点 (可拖动)
+  drawGridDot(ctx, t.toX(state.point.re), t.toY(state.point.im), '#25e06b')
+}
+
+function drawRangePanel () {
+  const view = prepareGridCanvas(rangeCanvas)
+  if (!view) return
+  const { ctx, w, h } = view
+
+  ctx.fillStyle = 'rgba(6, 20, 46, .55)'
+  ctx.fillRect(0, 0, w, h)
+  if (!gridCache) return
+
+  // 先算出绿点的像, 并保证它也在值域视野内
+  let wp = null
+  try {
+    wp = state.func(new Complex(state.point.re, state.point.im))
+  } catch (e) {}
+  if (wp && (!Number.isFinite(wp.real) || !Number.isFinite(wp.imag))) wp = null
+
+  const base = gridCache.bounds
+  let x0 = base.x0, x1 = base.x1, y0 = base.y0, y1 = base.y1
+  if (wp) {
+    x0 = Math.min(x0, wp.real)
+    x1 = Math.max(x1, wp.real)
+    y0 = Math.min(y0, wp.imag)
+    y1 = Math.max(y1, wp.imag)
+  }
+  const padX = Math.max((x1 - x0) * 0.06, 1e-9)
+  const padY = Math.max((y1 - y0) * 0.06, 1e-9)
+  x0 -= padX
+  x1 += padX
+  y0 -= padY
+  y1 += padY
+
+  const t = fitTransform(w, h, x0, x1, y0, y1)
+  const breakDist = Math.max(w, h) * 2
+
+  const drawLines = (lines, color) => {
+    ctx.strokeStyle = color
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    for (const pts of lines) {
+      let px = null, py = null
+      for (const p of pts) {
+        if (!p) {
+          px = py = null
+          continue
+        }
+        const x = t.toX(p[0])
+        const y = t.toY(p[1])
+        if (px === null) ctx.moveTo(x, y)
+        else if (Math.hypot(x - px, y - py) > breakDist) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+        px = x
+        py = y
+      }
+    }
+    ctx.stroke()
+  }
+
+  drawLines(gridCache.vertical, 'rgba(100, 165, 255, .55)')
+  drawLines(gridCache.horizontal, 'rgba(100, 235, 185, .48)')
+
+  // 值域平面的坐标轴
+  ctx.strokeStyle = 'rgba(210, 225, 255, .4)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  if (x0 <= 0 && 0 <= x1) {
+    ctx.moveTo(t.toX(0), 0)
+    ctx.lineTo(t.toX(0), h)
+  }
+  if (y0 <= 0 && 0 <= y1) {
+    ctx.moveTo(0, t.toY(0))
+    ctx.lineTo(w, t.toY(0))
+  }
+  ctx.stroke()
+
+  // 值域中的红点: 绿点的像
+  if (wp) {
+    drawGridDot(ctx, t.toX(wp.real), t.toY(wp.imag), '#ff3b52')
+  }
+}
+
+function drawGridView () {
+  if (state.mode !== 'grid' || !state.func) return
+  const c = gridCache
+  if (!c || c.func !== state.func || c.cx !== state.view.cx || c.cy !== state.view.cy || c.half !== state.view.half) {
+    buildGridCache()
+  }
+  drawDomainPanel()
+  drawRangePanel()
+}
+
+function scheduleGridDraw () {
+  if (gridDrawPending) return
+  gridDrawPending = true
+  requestAnimationFrame(() => {
+    gridDrawPending = false
+    if (state.mode === 'grid') drawGridView()
+  })
+}
+
+// 在定义域面板中拖动绿色点
+function pointFromEvent (e) {
+  if (!domainTransform) return
+  const rect = domainCanvas.getBoundingClientRect()
+  const { cx, cy, half } = state.view
+  state.point.re = clamp(domainTransform.fromX(e.clientX - rect.left), cx - half, cx + half)
+  state.point.im = clamp(domainTransform.fromY(e.clientY - rect.top), cy - half, cy + half)
+  scheduleGridDraw()
+}
+
+div.on(domainCanvas, 'pointerdown', e => {
+  if (state.mode !== 'grid') return
+  e.preventDefault()
+  e.stopPropagation()
+  // preventDefault 会阻止 canvas 获得焦点, 这里手动聚焦以便接收键盘事件
+  domainCanvas.focus({ preventScroll: true })
+  gridDrag = true
+  try { domainCanvas.setPointerCapture(e.pointerId) } catch (err) {}
+  domainCanvas.style.cursor = 'grabbing'
+  pointFromEvent(e)
+})
+
+div.on(domainCanvas, 'pointermove', e => {
+  if (!gridDrag) return
+  e.preventDefault()
+  pointFromEvent(e)
+})
+
+div.on(domainCanvas, 'keydown', e => {
+  if (state.mode !== 'grid') return
+  const { cx, cy, half } = state.view
+  const step = half / 50
+  let { re, im } = state.point
+  switch (e.key) {
+    case 'ArrowLeft': re -= step; break
+    case 'ArrowRight': re += step; break
+    case 'ArrowUp': im += step; break
+    case 'ArrowDown': im -= step; break
+    default: return
+  }
+  e.preventDefault()
+  state.point.re = clamp(re, cx - half, cx + half)
+  state.point.im = clamp(im, cy - half, cy + half)
+  scheduleGridDraw()
+})
+
+function endGridDrag (e) {
+  if (!gridDrag) return
+  gridDrag = false
+  domainCanvas.style.cursor = 'pointer'
+  try { domainCanvas.releasePointerCapture(e.pointerId) } catch (err) {}
+}
+div.on(domainCanvas, 'pointerup', endGridDrag)
+div.on(domainCanvas, 'pointercancel', endGridDrag)
+div.on(domainCanvas, 'lostpointercapture', endGridDrag)
+
 // 小地图
 const minimap = $('#minimap')
+const minimapWrap = $('#minimap-wrap')
 
 function niceStep (range) {
   const raw = range / 6
@@ -497,8 +967,8 @@ function updateRangeLabel () {
     if (a >= 1e4 || a < 1e-3) return n.toExponential(1)
     return String(Number(n.toPrecision(4)))
   }
-  $('#range').textContent =
-    `Re ${fmt(cx - half)} ~ ${fmt(cx + half)}\nIm ${fmt(cy - half)} ~ ${fmt(cy + half)}`
+  $('#range').innerHTML =
+        `Re ${fmt(cx - half)} ~ ${fmt(cx + half)}<br>Im ${fmt(cy - half)} ~ ${fmt(cy + half)}`
 }
 
 let drag = null
@@ -510,11 +980,10 @@ function localPoint (e) {
   return [e.clientX - rect.left, e.clientY - rect.top]
 }
 
-// 让当前选择框完整显示在小地图内, 小地图范围不够时自动扩大
+// 让选择框在小地图中保持合适的比例, 缩放时小地图范围跟着一起缩放
 function fitViewIntoMap () {
   const view = state.view
   state.mapHalf = Math.max(
-    BASE_MAP_HALF,
     view.half * 2.5,
     (Math.abs(view.cx) + view.half) * 1.15,
     (Math.abs(view.cy) + view.half) * 1.15,
@@ -527,66 +996,67 @@ function fitViewIntoMap () {
 function twoPointerState () {
   const [a, b] = [...pointers.values()].slice(0, 2)
   const rect = minimap.getBoundingClientRect()
+  const w = minimap.clientWidth || 180
+  const h = minimap.clientHeight || 180
+  const rawX = (a[0] + b[0]) / 2 - rect.left
+  const rawY = (a[1] + b[1]) / 2 - rect.top
   return {
-    mid: [(a[0] + b[0]) / 2 - rect.left, (a[1] + b[1]) / 2 - rect.top],
+    mid: [clamp(rawX, 0, w), clamp(rawY, 0, h)],
     dist: Math.hypot(a[0] - b[0], a[1] - b[1]),
+    // 手指在 minimap-wrap 的标题/范围文字区域时, 中点会落到画布外
+    outside: rawX < 0 || rawX > w || rawY < 0 || rawY > h,
   }
 }
 
 function startPinch () {
-  const { mid, dist } = twoPointerState()
-  pinch = { prevMid: mid, prevDist: dist }
+  const { mid, dist, outside } = twoPointerState()
+  pinch = { prevMid: outside ? null : mid, prevDist: dist }
 }
 
-// 双指缩放: 以两指中点为中心, 同时跟随中点移动
+// 双指缩放: 双指靠近缩小定义域, 远离扩大定义域; 同时跟随两指中点移动
 function pinchMove () {
-  const { mid, dist } = twoPointerState()
+  const { mid, dist, outside } = twoPointerState()
   if (pinch.prevDist > 0 && dist > 0) {
     const view = state.view
-    const half = clamp(view.half * pinch.prevDist / dist, MIN_HALF, MAX_HALF)
+    const half = clamp(view.half * dist / pinch.prevDist, MIN_HALF, MAX_HALF)
     const ratio = half / view.half
-    const [prevX, prevY] = mapToWorld(pinch.prevMid[0], pinch.prevMid[1])
-    const [curX, curY] = mapToWorld(mid[0], mid[1])
-    view.cx = curX - (prevX - view.cx) * ratio
-    view.cy = curY - (prevY - view.cy) * ratio
+    // 中点落在画布外时只缩放, 不做平移, 避免选择框被越推越小
+    if (!outside && pinch.prevMid) {
+      const [prevX, prevY] = mapToWorld(pinch.prevMid[0], pinch.prevMid[1])
+      const [curX, curY] = mapToWorld(mid[0], mid[1])
+      view.cx = curX - (prevX - view.cx) * ratio
+      view.cy = curY - (prevY - view.cy) * ratio
+    }
     view.half = half
     fitViewIntoMap()
     requestBuild(false)
   }
-  pinch.prevMid = mid
+  pinch.prevMid = outside ? null : mid
   pinch.prevDist = dist
 }
 
-div.on(minimap, 'pointerdown', e => {
+div.on(minimapWrap, 'pointerdown', e => {
+  if (e.target.closest('#reset')) return
   e.preventDefault()
   e.stopPropagation()
-  try { minimap.setPointerCapture(e.pointerId) } catch (err) {}
+  try { minimapWrap.setPointerCapture(e.pointerId) } catch (err) {}
   pointers.set(e.pointerId, [e.clientX, e.clientY])
 
   if (pointers.size > 1) {
     // 第二根手指按下, 不再拖动, 进入双指手势
     drag = null
     startPinch()
-    minimap.style.cursor = 'grabbing'
+    minimapWrap.style.cursor = 'grabbing'
     return
   }
 
   const [mx, my] = localPoint(e)
-  const [wx, wy] = mapToWorld(mx, my)
-  const { cx, cy, half } = state.view
-  const maxC = Math.max(0, state.mapHalf - half)
-  const inside = Math.abs(wx - cx) <= half && Math.abs(wy - cy) <= half
-  if (!inside) {
-    // 点击选择框外时, 直接把选择框移到点击位置
-    state.view.cx = clamp(wx, -maxC, maxC)
-    state.view.cy = clamp(wy, -maxC, maxC)
-    requestBuild(false)
-  }
-  drag = { mx, my, cx: state.view.cx, cy: state.view.cy }
-  minimap.style.cursor = 'grabbing'
+  // 单指刚按下时不立即移动定义域, 拖动超过阈值后才开始平移
+  drag = { mx, my, cx: state.view.cx, cy: state.view.cy, active: false }
+  minimapWrap.style.cursor = 'grabbing'
 })
 
-div.on(minimap, 'pointermove', e => {
+div.on(minimapWrap, 'pointermove', e => {
   if (!pointers.has(e.pointerId)) return
   pointers.set(e.pointerId, [e.clientX, e.clientY])
   e.stopPropagation()
@@ -598,6 +1068,13 @@ div.on(minimap, 'pointermove', e => {
 
   if (!drag) return
   const [mx, my] = localPoint(e)
+  if (!drag.active) {
+    // 小幅度移动视为点击, 避免点击时定义域发生跳变
+    if (Math.hypot(mx - drag.mx, my - drag.my) < 3) return
+    drag.active = true
+    drag.mx = mx
+    drag.my = my
+  }
   const scale = 2 * state.mapHalf / (minimap.clientWidth || 180)
   const { half } = state.view
   const maxC = Math.max(0, state.mapHalf - half)
@@ -609,7 +1086,7 @@ div.on(minimap, 'pointermove', e => {
 function endPointer (e) {
   if (!pointers.has(e.pointerId)) return
   pointers.delete(e.pointerId)
-  try { minimap.releasePointerCapture(e.pointerId) } catch (err) {}
+  try { minimapWrap.releasePointerCapture(e.pointerId) } catch (err) {}
 
   if (pointers.size > 1) {
     // 仍有两指以上, 以剩余两指重新记录基准
@@ -622,18 +1099,18 @@ function endPointer (e) {
     // 松开一根手指后, 用剩下的手指继续拖动
     const [px, py] = [...pointers.values()][0]
     const rect = minimap.getBoundingClientRect()
-    drag = { mx: px - rect.left, my: py - rect.top, cx: state.view.cx, cy: state.view.cy }
-    minimap.style.cursor = 'grabbing'
+    drag = { mx: px - rect.left, my: py - rect.top, cx: state.view.cx, cy: state.view.cy, active: true }
+    minimapWrap.style.cursor = 'grabbing'
   } else {
     drag = null
-    minimap.style.cursor = 'move'
+    minimapWrap.style.cursor = ''
   }
 }
-div.on(minimap, 'pointerup', endPointer)
-div.on(minimap, 'pointercancel', endPointer)
-div.on(minimap, 'lostpointercapture', endPointer)
+div.on(minimapWrap, 'pointerup', endPointer)
+div.on(minimapWrap, 'pointercancel', endPointer)
+div.on(minimapWrap, 'lostpointercapture', endPointer)
 
-div.on($('#minimap-wrap'), 'wheel', e => {
+div.on(minimapWrap, 'wheel', e => {
   e.preventDefault()
   e.stopPropagation()
   const rect = minimap.getBoundingClientRect()
@@ -661,11 +1138,16 @@ function requestBuild (frame = false) {
   requestAnimationFrame(() => {
     buildPending = false
     if (!state.func) return
-    buildSurface()
-    buildHelpers()
-    if (state.needsFrame) {
-      frameCamera()
-      state.needsFrame = false
+    if (state.mode === 'grid') {
+      syncGridLayout()
+      drawGridView()
+    } else {
+      buildSurface()
+      buildHelpers()
+      if (state.needsFrame) {
+        frameCamera()
+        state.needsFrame = false
+      }
     }
     drawMinimap()
     updateRangeLabel()
@@ -707,23 +1189,31 @@ div.on(exprInput, 'keydown', e => {
 
 div.on($('#mode'), 'change', e => {
   state.mode = e.target.value
+  const isGrid = state.mode === 'grid'
+  gridView.hidden = !isGrid
+  $('#view').hidden = isGrid
   requestBuild(false)
 })
 
 div.on($('#reset'), 'click', () => {
-  state.view = { cx: 0, cy: 0, half: 2.5 }
-  state.mapHalf = BASE_MAP_HALF
+  state.view = { cx: 0, cy: 0, half: 5 }
+  state.point.re = state.point.im = 0
+  fitViewIntoMap()
   requestBuild(true)
 })
 
 div.on($('#help'), 'click', () => {
   Modal({
     innerHTML: `支持符号:<br>
-    z, i, pi, e,<br>
-    exp, log/ln, sqrt,<br>
-    sin, cos, tan,<br>
-    sinh, cosh, tanh, gamma, zeta,<br>
-    abs, arg, re, im, conj`,
+    z, i, pi, e, abs, arg, re, im, conj,<br>
+    sin, cos, tan, sinh, cosh, tanh,<br>
+    exp, log/ln, sqrt, gamma, zeta`,
+  })
+})
+
+div.on($('#help-domain'), 'click', () => {
+  Modal({
+    innerHTML: `拖拽或用方向键移动自变量 (绿点)，观察因变量 (红点) 的运动轨迹`
   })
 })
 
@@ -731,6 +1221,10 @@ div.on(window, 'resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
   renderer.setSize(window.innerWidth, window.innerHeight)
+  if (state.mode === 'grid') {
+    syncGridLayout()
+    drawGridView()
+  }
   drawMinimap()
 })
 
@@ -738,10 +1232,11 @@ div.on(window, 'resize', () => {
 function animate () {
   requestAnimationFrame(animate)
   controls.update()
-  renderer.render(scene, camera)
+  if (state.mode !== 'grid') renderer.render(scene, camera)
 }
 
 applyExpression()
+fitViewIntoMap()
 drawMinimap()
 updateRangeLabel()
 animate()

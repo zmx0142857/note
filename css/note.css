@@ -313,17 +313,19 @@ mtd {
   border-radius: 5px;
   border: 1px #ccc solid;
   box-shadow: 3px 3px 5px #aaa;
+  --bg: #fff;
 }
 .ref-preview > img {
   height: calc(100% - 1em);
 }
 .ref-preview > div {
   padding: 10px;
-  background: white;
+  background: var(--bg);
   max-width: 350px;
   max-height: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
+  border-radius: 8px;
 }
 .ref-preview > div.img {
   margin-top: 0;
@@ -343,14 +345,19 @@ mtd {
 }
 .ref-preview-bottom::before {
   top: -15px;
-  border-bottom: 15px solid white;
+  border-bottom: 15px solid var(--bg);
 }
 .ref-preview-top {
   transform: translate(-50%, -100%);
 }
 .ref-preview-top::before {
   bottom: -15px;
-  border-top: 15px solid white;
+  border-top: 15px solid var(--bg);
+}
+body.dark .ref-preview {
+  --bg: #1a1a1a;
+  border-color: #222;
+  box-shadow: 3px 3px 5px #333;
 }
 
 body.dark button.toggle-answer {
